@@ -241,7 +241,7 @@ export default function About() {
             </span>
 
             <span className="montasir-about__location">
-              Dhaka, Bangladesh (GMT+6)
+              Dhaka, Bangladesh 
             </span>
           </div>
 
