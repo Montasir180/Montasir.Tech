@@ -586,7 +586,7 @@ export default function Navbar() {
 
           <div className="montasir-navbar__actions">
             <a
-               href="https://drive.google.com/uc?export=download&id=1pvEHDLrnJa9uUxgIKj_KPdgXxQUkWBvG"
+              href="/Montasir_Islam_Resume.pdf"
               download="Montasir_Islam_Resume.pdf"
               className="montasir-navbar__resume"
               aria-label="Download my resume"
