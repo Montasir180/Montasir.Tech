@@ -130,6 +130,13 @@ export default function ContactSection() {
 
   const time = useDhakaTime();
 
+  /* Copyright year is unstable at prerender time — read it after mount */
+  const [year, setYear] = useState(2026);
+  useEffect(() => {
+    const id = setTimeout(() => setYear(new Date().getFullYear()), 0);
+    return () => clearTimeout(id);
+  }, []);
+
   /* Reveal once, and keep decorative motion running only while on screen */
 
   useEffect(() => {
@@ -485,7 +492,7 @@ export default function ContactSection() {
         {/* FOOTER */}
 
         <div className="ct-foot ct-rise" style={{ "--i": 8 }}>
-          <span>&copy; {new Date().getFullYear()} Montasir Islam</span>
+          <span>&copy; {year} Montasir Islam</span>
 
           <button
             type="button"

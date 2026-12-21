@@ -56,6 +56,14 @@ export default function Footer() {
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  /* Copyright year is unstable at prerender time — read it after mount */
+  const [year, setYear] = useState(2026);
+
+  useEffect(() => {
+    const id = setTimeout(() => setYear(new Date().getFullYear()), 0);
+    return () => clearTimeout(id);
+  }, []);
+
   useEffect(() => {
     const footer = footerRef.current;
     if (!footer) return;
@@ -231,7 +239,7 @@ export default function Footer() {
 
         <div className="ft-bottom ft-rise" style={{ "--i": 9 }}>
           <span>
-            &copy; {new Date().getFullYear()} {NAME}
+            &copy; {year} {NAME}
           </span>
           <span>Built with Next.js</span>
         </div>
