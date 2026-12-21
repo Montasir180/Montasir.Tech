@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, ArrowUpRight, Check, Copy } from "lucide-react";
-import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { FaGithub, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
 
 /* =========================================
    EDIT YOUR CONTENT HERE
@@ -15,9 +14,6 @@ const CONTACT = {
   whatsappLabel: "+880 1616-581120",
   github: "https://github.com/Montasir180",
   linkedin: "https://www.linkedin.com/in/montasir-islam-279774454",
-  facebook: "https://www.facebook.com/share/1E9b9UCWyh/",
-  x: "https://x.com/MontasirIs98411",
-  instagram: "https://www.instagram.com/__muntu_/",
 };
 
 // Optional: paste a Formspree URL (https://formspree.io/f/xxxx) so the form
@@ -44,24 +40,6 @@ const LINKS = [
     value: "Montasir180",
     href: CONTACT.github,
     Icon: FaGithub,
-  },
-  {
-    label: "Facebook",
-    value: "Montasir Islam",
-    href: CONTACT.facebook,
-    Icon: FaFacebookF,
-  },
-  {
-    label: "X",
-    value: "@MontasirIs98411",
-    href: CONTACT.x,
-    Icon: FaXTwitter,
-  },
-  {
-    label: "Instagram",
-    value: "@__muntu_",
-    href: CONTACT.instagram,
-    Icon: FaInstagram,
   },
 ];
 
@@ -155,13 +133,6 @@ export default function ContactSection() {
   const [copied, setCopied] = useState(false);
 
   const time = useDhakaTime();
-
-  /* Copyright year is unstable at prerender time — read it after mount */
-  const [year, setYear] = useState(2026);
-  useEffect(() => {
-    const id = setTimeout(() => setYear(new Date().getFullYear()), 0);
-    return () => clearTimeout(id);
-  }, []);
 
   /* Reveal once, and keep decorative motion running only while on screen */
 
@@ -517,29 +488,6 @@ export default function ContactSection() {
             )}
           </div>
         </div>
-
-        {/* FOOTER */}
-
-        <div className="ct-foot ct-rise" style={{ "--i": 8 }}>
-          <span>&copy; {year} Montasir Islam</span>
-
-          <button
-            type="button"
-            className="ct-copy"
-            onClick={() =>
-              window.scrollTo({
-                top: 0,
-                behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-                  .matches
-                  ? "auto"
-                  : "smooth",
-              })
-            }
-          >
-            <ArrowUp size={15} aria-hidden="true" />
-            <span>Back to top</span>
-          </button>
-        </div>
       </div>
 
       <style>{`
@@ -784,10 +732,6 @@ export default function ContactSection() {
 
         .ct-copy:hover {
           color: var(--ct-blue);
-        }
-
-        .ct-foot .ct-copy {
-          margin: 0;
         }
 
         /* Link rows */
@@ -1120,22 +1064,6 @@ export default function ContactSection() {
           font-size: 15px;
         }
 
-        /* Footer */
-
-        .ct-foot {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px 24px;
-          margin-top: 100px;
-          padding-top: 24px;
-          border-top: 1px solid var(--ct-line);
-          color: var(--ct-muted);
-          font-size: 12px;
-          font-weight: 600;
-        }
-
         /* Focus */
 
         .ct a:focus-visible,
@@ -1208,10 +1136,6 @@ export default function ContactSection() {
             grid-template-columns: 1fr;
             gap: 60px;
             margin-top: 56px;
-          }
-
-          .ct-foot {
-            margin-top: 70px;
           }
         }
 
