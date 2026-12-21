@@ -21,7 +21,6 @@ const AT_A_GLANCE = [
   { label: "Based in", value: "Dhaka, Bangladesh (GMT+6)" },
   { label: "Looking for", value: "Remote part-time or internship roles" },
   { label: "Latest work", value: "HealthFind and U Mingle" },
-  { label: "Learning next", value: "TypeScript and Express" },
 ];
 
 /* =========================================
