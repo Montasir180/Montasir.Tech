@@ -1,33 +1,69 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Award,
-  ArrowDownRight,
-  ArrowUpRight,
-  BadgeCheck,
-  Clock3,
-  ExternalLink,
-  Sparkles,
-} from "lucide-react";
+import { Award, ArrowUpRight } from "lucide-react";
+
+/* =========================================
+   EDIT YOUR CONTENT HERE
+========================================= */
 
 const certifications = [
   {
-    id: 1,
-    status: "COMPLETED",
+    id: "programming-hero",
+    title: "AI-Driven Full Stack Web Engineering",
+    subtitle: "Batch 14",
+    issuer: "Programming Hero",
+    status: "progress", // "completed" | "progress"
+    date: "",
+    duration: "7-month program",
+    description:
+      "Currently completing a project-based full stack program: Next.js, TypeScript, Node.js and Express, MongoDB, authentication, Stripe and SSLCommerz payments, and AI-assisted development. Finishing soon.",
+    covered: [
+      "Next.js",
+      "TypeScript",
+      "Node.js",
+      "MongoDB",
+      "Better Auth",
+      "Stripe",
+      "AI-assisted coding",
+    ],
+    image: "/course-thumbnail.webp",
+    credential: "", // optional: link to your certificate
+    posterFoot: "Program in progress",
+  },
+  {
+    id: "freecodecamp-rwd",
     title: "Responsive Web Design",
+    subtitle: "Developer Certification",
     issuer: "freeCodeCamp",
+    status: "completed",
     date: "October 14, 2026",
     duration: "Approximately 300 hours",
     description:
       "Completed the Responsive Web Design Developer Certification, demonstrating practical work with responsive layouts and modern web design fundamentals.",
-    image: "/Screenshot 2026-10-14 100656.png",
+    covered: ["HTML", "CSS", "Responsive layouts"],
+    image: "/certificates/responsive-web-design.png",
     credential:
       "https://freecodecamp.org/certification/montasirislam/responsive-web-design-v9",
+    posterFoot: "Completed program",
   },
 ];
 
-function useScrollReveal() {
+const stats = [
+  { to: 1, label: "Certification completed" },
+  { to: 7, label: "Months, full-stack program" },
+  { to: 300, prefix: "~", label: "Hours, responsive web design" },
+];
+
+/* =========================================
+   HOOKS
+========================================= */
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function useReveal(threshold = 0.15) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -35,365 +71,389 @@ function useScrollReveal() {
     const element = ref.current;
     if (!element) return;
 
-    if (!("IntersectionObserver" in window)) {
-      const fallbackTimer = window.setTimeout(() => setVisible(true), 0);
-      return () => window.clearTimeout(fallbackTimer);
+    if (typeof IntersectionObserver === "undefined") {
+      const id = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(id);
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setVisible(true);
-          observer.unobserve(element);
+          observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold, rootMargin: "0px 0px -40px 0px" }
     );
 
     observer.observe(element);
-
     return () => observer.disconnect();
-  }, []);
+  }, [threshold]);
 
   return [ref, visible];
 }
 
-function CertificationCard({ certification, index }) {
-  const [cardRef, visible] = useScrollReveal();
-  const [imageError, setImageError] = useState(false);
+/* Timeline line that fills as you scroll through the list */
+function useRailProgress(listRef, railRef) {
+  useEffect(() => {
+    const list = listRef.current;
+    const rail = railRef.current;
+    if (!list || !rail) return;
+
+    if (prefersReducedMotion()) {
+      rail.style.setProperty("--progress", "1");
+      return;
+    }
+
+    let frame = null;
+
+    const update = () => {
+      frame = null;
+      const rect = list.getBoundingClientRect();
+      const viewport = window.innerHeight || 1;
+      const raw = (viewport * 0.65 - rect.top) / rect.height;
+      const progress = Math.min(1, Math.max(0, raw));
+      rail.style.setProperty("--progress", progress.toFixed(3));
+    };
+
+    const schedule = () => {
+      if (frame === null) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
+  }, [listRef, railRef]);
+}
+
+function Count({ to, run, prefix = "" }) {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (!run) return;
+
+    if (prefersReducedMotion()) {
+      const id = requestAnimationFrame(() => setValue(to));
+      return () => cancelAnimationFrame(id);
+    }
+
+    let raf;
+    const start = performance.now();
+    const duration = 1400;
+
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      setValue(Math.round(to * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run, to]);
 
   return (
-    <article
-      ref={cardRef}
-      className={`cert-card ${visible ? "cert-card--visible" : ""}`}
-      style={{ "--card-delay": `${index * 120}ms` }}
-    >
-      <a
-        href={certification.credential}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="cert-preview"
-        aria-label={`View ${certification.title} certificate`}
+    <>
+      {prefix}
+      {value}
+    </>
+  );
+}
+
+/* =========================================
+   CERTIFICATE VISUAL (tilt + light glare)
+========================================= */
+
+function CertDoc({ cert }) {
+  const docRef = useRef(null);
+  const frameRef = useRef(null);
+  const [failed, setFailed] = useState(false);
+  const showImage = cert.image && !failed;
+
+  useEffect(() => {
+    return () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    };
+  }, []);
+
+  const onMove = (event) => {
+    const doc = docRef.current;
+
+    if (
+      !doc ||
+      frameRef.current ||
+      window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)")
+        .matches
+    ) {
+      return;
+    }
+
+    const { clientX, clientY } = event;
+
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = null;
+
+      const rect = doc.getBoundingClientRect();
+      const x = (clientX - rect.left) / rect.width;
+      const y = (clientY - rect.top) / rect.height;
+
+      doc.style.setProperty("--rx", `${(0.5 - y) * 7}deg`);
+      doc.style.setProperty("--ry", `${(x - 0.5) * 9}deg`);
+      doc.style.setProperty("--gx", `${x * 100}%`);
+      doc.style.setProperty("--gy", `${y * 100}%`);
+    });
+  };
+
+  const onLeave = () => {
+    const doc = docRef.current;
+    if (!doc) return;
+    doc.style.setProperty("--rx", "0deg");
+    doc.style.setProperty("--ry", "0deg");
+  };
+
+  return (
+    <div className="cert-doc-wrap">
+      <div
+        ref={docRef}
+        className={`cert-doc ${showImage ? "cert-doc--paper" : ""}`}
+        onMouseMove={onMove}
+        onMouseLeave={onLeave}
       >
-        {!imageError ? (
+        {showImage ? (
           <img
-            src={certification.image}
-            alt={`${certification.issuer} ${certification.title} certificate`}
-            className="cert-preview__image"
+            src={cert.image}
+            alt={`${cert.issuer} ${cert.title} certificate`}
             loading="lazy"
-            onError={() => setImageError(true)}
+            onError={() => setFailed(true)}
           />
         ) : (
-          <div className="cert-placeholder">
-            <span className="cert-placeholder__brand">
-              freeCodeCamp
+          <div className="cert-poster">
+            <span className="cert-poster__issuer">
+              <Award size={18} />
+              {cert.issuer}
             </span>
 
-            <Award size={42} />
+            <div>
+              <strong>{cert.title}</strong>
+              <span>{cert.subtitle}</span>
+            </div>
 
-            <span className="cert-placeholder__eyebrow">
-              CERTIFICATE OF ACHIEVEMENT
-            </span>
-
-            <h3>Responsive Web Design</h3>
-
-            <p>Montasir Islam</p>
-
-            <span className="cert-placeholder__bottom">
-              DEVELOPER CERTIFICATION · 2026
+            <span className="cert-poster__foot">
+              {cert.posterFoot || "Completed program"}
             </span>
           </div>
         )}
 
-        <span className="cert-preview__badge">
-          <BadgeCheck size={15} />
-          Verified
-        </span>
-
-        <span className="cert-preview__open">
-          <ArrowUpRight size={20} />
-        </span>
-      </a>
-
-      <div className="cert-card__body">
-        <div className="cert-card__topline">
-          <span className="cert-status">
-            <span className="cert-status__dot" />
-            {certification.status}
-          </span>
-
-          <span className="cert-card__number">
-            01 / CERTIFICATION
-          </span>
-        </div>
-
-        <h3 className="cert-card__title">
-          {certification.title}
-        </h3>
-
-        <p className="cert-card__issuer">
-          <Award size={17} />
-          {certification.issuer}
-        </p>
-
-        <p className="cert-card__description">
-          {certification.description}
-        </p>
-
-        <div className="cert-card__meta">
-          <div>
-            <span className="cert-meta__label">
-              COMPLETED ON
-            </span>
-
-            <span className="cert-meta__value">
-              {certification.date}
-            </span>
-          </div>
-
-          <div>
-            <span className="cert-meta__label">
-              LEARNING HOURS
-            </span>
-
-            <span className="cert-meta__value">
-              {certification.duration}
-            </span>
-          </div>
-        </div>
-
-        <a
-          href={certification.credential}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="cert-credential-link"
-        >
-          <span>View Credential</span>
-          <ExternalLink size={16} />
-        </a>
+        <span className="cert-glare" aria-hidden="true" />
       </div>
-    </article>
+    </div>
   );
 }
 
-function UpcomingCard() {
-  const [cardRef, visible] = useScrollReveal();
-  const [imageError, setImageError] = useState(false);
+/* =========================================
+   ONE CERTIFICATION
+========================================= */
+
+function CertItem({ cert }) {
+  const [ref, visible] = useReveal(0.2);
+  const inProgress = cert.status === "progress";
+
+  const meta = [
+    ["Issued by", cert.issuer],
+    [
+      inProgress ? "Status" : "Completed",
+      inProgress ? "In progress — finishing soon" : cert.date,
+    ],
+    ["Length", cert.duration],
+  ].filter(([, value]) => value);
 
   return (
     <article
-      ref={cardRef}
-      className={`cert-upcoming ${
-        visible ? "cert-upcoming--visible" : ""
+      ref={ref}
+      className={`cert-item ${visible ? "is-in" : ""} ${
+        inProgress ? "cert-item--progress" : ""
       }`}
     >
-      {/* Programming Hero image */}
-      <div className="cert-upcoming__visual">
-        {!imageError ? (
-          <img
-            src="/course-thumbnail.webp"
-            alt="Programming Hero course preview"
-            className="cert-upcoming__image"
-            loading="lazy"
-            onError={() => setImageError(true)}
-          />
-        ) : (
-          <div className="cert-upcoming__fallback">
-            <div className="cert-upcoming__grid" />
+      <span className="cert-dot" aria-hidden="true" />
 
-            <div className="cert-upcoming__fallback-center">
-              <div className="cert-upcoming__orbit cert-upcoming__orbit--one" />
-              <div className="cert-upcoming__orbit cert-upcoming__orbit--two" />
+      <CertDoc cert={cert} />
 
-              <div className="cert-upcoming__symbol">
-                <Award size={43} strokeWidth={1.3} />
-              </div>
+      <div className="cert-info">
+        <div className="cert-top cert-rise" style={{ "--i": 0 }}>
+          <span
+            className={`cert-status ${
+              inProgress ? "cert-status--progress" : ""
+            }`}
+          >
+            <i />
+            {inProgress ? "IN PROGRESS" : "COMPLETED"}
+          </span>
+          {cert.date && <span className="cert-when">{cert.date}</span>}
+        </div>
 
-              <span>LEARNING IN PROGRESS</span>
+        <h3 className="cert-rise" style={{ "--i": 1 }}>
+          {cert.title}
+          <span>{cert.subtitle}</span>
+        </h3>
+
+        <p className="cert-desc cert-rise" style={{ "--i": 2 }}>
+          {cert.description}
+        </p>
+
+        <dl className="cert-meta cert-rise" style={{ "--i": 3 }}>
+          {meta.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
             </div>
-          </div>
+          ))}
+        </dl>
+
+        <ul
+          className="cert-tags cert-rise"
+          style={{ "--i": 4 }}
+          aria-label="Topics covered"
+        >
+          {cert.covered.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+
+        {cert.credential && (
+          <a
+            className="cert-link cert-rise"
+            style={{ "--i": 5 }}
+            href={cert.credential}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>View credential</span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
         )}
-
-        <div className="cert-upcoming__overlay" />
-
-        <div className="cert-upcoming__top">
-          <span className="cert-upcoming__label">
-            NEXT MILESTONE
-          </span>
-
-          <span className="cert-upcoming__icon">
-            <Sparkles size={19} />
-          </span>
-        </div>
-
-        <div className="cert-upcoming__bottom">
-          <span>02</span>
-          <span>COMING SOON</span>
-        </div>
-      </div>
-
-      {/* Details */}
-      <div className="cert-upcoming__body">
-        <div className="cert-upcoming__status">
-          <Clock3 size={14} />
-          <span>UPCOMING CERTIFICATION</span>
-        </div>
-
-        <h3>Programming Hero</h3>
-
-        <p className="cert-upcoming__category">
-          Web Development
-        </p>
-
-        <p className="cert-upcoming__description">
-          Another milestone in my development journey. I&apos;m working
-          toward expanding my skills and building more practical projects.
-        </p>
-
-        <div className="cert-upcoming__progress">
-          <span className="cert-upcoming__progress-line">
-            <span />
-          </span>
-
-          <span className="cert-upcoming__progress-text">
-            THE JOURNEY CONTINUES
-          </span>
-        </div>
-
-        <div className="cert-upcoming__footer">
-          <span>
-            <span className="cert-upcoming__live-dot" />
-            In Progress
-          </span>
-
-          <ArrowUpRight size={19} />
-        </div>
       </div>
     </article>
   );
 }
 
+/* =========================================
+   MAIN SECTION
+========================================= */
+
 export default function CertificationSection() {
-  const [headingRef, headingVisible] = useScrollReveal();
+  const [headRef, headIn] = useReveal(0.2);
+  const [statsRef, statsIn] = useReveal(0.35);
+  const listRef = useRef(null);
+  const railRef = useRef(null);
+
+  useRailProgress(listRef, railRef);
 
   return (
-    <section id="certifications" className="cert-section">
+    <section
+      id="certifications"
+      className="cert-section"
+      aria-labelledby="cert-title"
+    >
       <div className="cert-container">
-        {/* Header */}
+        {/* HEADER */}
+
+        <div ref={headRef} className={`cert-head ${headIn ? "is-in" : ""}`}>
+          <div className="cert-eyebrow">
+            <span>
+              <i />
+              CERTIFICATIONS
+            </span>
+            <span>Proof of learning</span>
+          </div>
+
+          <h2 id="cert-title" className="cert-h2">
+            <span className="cert-line" style={{ "--l": 0 }}>
+              <span>Proof of work.</span>
+            </span>
+            <span className="cert-line cert-line--soft" style={{ "--l": 1 }}>
+              <span>Learning that ships.</span>
+            </span>
+          </h2>
+
+          <p className="cert-lead">
+            One completed certification behind the projects on this page —
+            plus a full-stack web engineering program I&rsquo;m finishing now.
+          </p>
+        </div>
+
+        {/* STATS */}
+
         <div
-          ref={headingRef}
-          className={`cert-header ${
-            headingVisible ? "cert-header--visible" : ""
-          }`}
+          ref={statsRef}
+          className={`cert-stats ${statsIn ? "is-in" : ""}`}
         >
-          <div className="cert-header__main">
-            <div className="cert-eyebrow">
-              <span className="cert-eyebrow__dot" />
-              <span>LEARNING / ACHIEVEMENTS</span>
+          {stats.map((stat) => (
+            <div className="cert-stat" key={stat.label}>
+              <span className="cert-stat__num">
+                <Count to={stat.to} prefix={stat.prefix} run={statsIn} />
+              </span>
+              <span className="cert-stat__label">{stat.label}</span>
             </div>
-
-            <h2>
-              Proof of work.
-              <br />
-              <span>Progress in motion.</span>
-            </h2>
-
-            <p>
-              Every certification represents another step in my journey
-              as a developer. Here&apos;s what I&apos;ve achieved and
-              what&apos;s coming next.
-            </p>
-          </div>
-
-          <div className="cert-header__side">
-            <div className="cert-header__icon">
-              <Award size={29} strokeWidth={1.4} />
-            </div>
-
-            <span>LEARN. BUILD. REPEAT.</span>
-          </div>
-        </div>
-
-        {/* Statistics */}
-        <div className="cert-stats">
-          <div className="cert-stat">
-            <span className="cert-stat__number">01</span>
-            <span className="cert-stat__label">COMPLETED</span>
-          </div>
-
-          <span className="cert-stats__divider" />
-
-          <div className="cert-stat">
-            <span className="cert-stat__number">01</span>
-            <span className="cert-stat__label">UPCOMING</span>
-          </div>
-
-          <span className="cert-stats__divider" />
-
-          <div className="cert-stat cert-stat--message">
-            <span className="cert-stat__message">
-              Just getting started.
-            </span>
-          </div>
-        </div>
-
-        {/* Certification cards */}
-        <div className="cert-grid">
-          {certifications.map((certification, index) => (
-            <CertificationCard
-              key={certification.id}
-              certification={certification}
-              index={index}
-            />
           ))}
-
-          <UpcomingCard />
         </div>
 
-        {/* Bottom CTA */}
-        <div className="cert-bottom">
-          <div className="cert-bottom__text">
-            <span className="cert-bottom__eyebrow">
-              THE NEXT CHAPTER
-            </span>
+        {/* TIMELINE */}
 
-            <h3>
-              Still learning.
-              <br />
-              <span>Still becoming.</span>
-            </h3>
+        <div ref={listRef} className="cert-list">
+          <span ref={railRef} className="cert-rail" aria-hidden="true" />
+
+          {certifications.map((cert) => (
+            <CertItem key={cert.id} cert={cert} />
+          ))}
+        </div>
+
+        {/* CTA */}
+
+        <div className="cert-cta">
+          <h3>
+            See it in action.
+            <span>The projects put this learning to work.</span>
+          </h3>
+
+          <div className="cert-cta__links">
+            <a href="#projects" className="cert-link">
+              <span>View projects</span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <a href="#contact" className="cert-link cert-link--soft">
+              <span>Get in touch</span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
           </div>
-
-          <a href="#skills" className="cert-bottom__link">
-            <span>Explore My Skills</span>
-
-            <span className="cert-bottom__link-icon">
-              <ArrowDownRight size={20} />
-            </span>
-          </a>
-        </div>
-
-        <div className="cert-footer">
-          <span>CONTINUOUS LEARNING / 2026</span>
-          <span>BUILT WITH CURIOSITY.</span>
         </div>
       </div>
 
-      <style >{`
+      <style>{`
         .cert-section {
-          --cert-bg: #171717;
+          --cert-bg: #111111;
+          --cert-ink: #efeeeb;
           --cert-blue: #2845e8;
-          --cert-white: #efeeeb;
-          --cert-muted: #a2a29b;
-          --cert-border: rgba(239, 238, 235, 0.12);
+          --cert-progress: #f5a524;
+          --cert-muted: rgba(239, 238, 235, 0.68);
+          --cert-line: rgba(239, 238, 235, 0.16);
 
           position: relative;
           overflow: hidden;
-          padding: 110px 0 35px;
-          background: var(--cert-bg);
-          color: var(--cert-white);
-          font-family: inherit;
           isolation: isolate;
+          padding: 110px 0 70px;
+          background: var(--cert-bg);
+          color: var(--cert-ink);
+          font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .cert-section,
+        .cert-section * {
+          box-sizing: border-box;
         }
 
         .cert-section::before {
@@ -404,28 +464,7 @@ export default function CertificationSection() {
           width: 650px;
           height: 650px;
           border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            rgba(40, 69, 232, 0.2),
-            transparent 68%
-          );
-          content: "";
-          pointer-events: none;
-        }
-
-        .cert-section::after {
-          position: absolute;
-          bottom: 100px;
-          left: -250px;
-          z-index: -1;
-          width: 500px;
-          height: 500px;
-          border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            rgba(40, 69, 232, 0.08),
-            transparent 70%
-          );
+          background: radial-gradient(circle, rgba(40, 69, 232, 0.22), transparent 68%);
           content: "";
           pointer-events: none;
         }
@@ -435,909 +474,603 @@ export default function CertificationSection() {
           margin: 0 auto;
         }
 
-        /* Header */
-
-        .cert-header {
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 30px;
-          margin-bottom: 48px;
-          opacity: 0;
-          transform: translateY(24px);
-          transition: opacity 750ms ease, transform 750ms ease;
-        }
-
-        .cert-header--visible {
-          opacity: 1;
-          transform: translateY(0);
-        }
+        /* HEADER */
 
         .cert-eyebrow {
           display: flex;
           align-items: center;
-          gap: 10px;
-          margin-bottom: 23px;
+          justify-content: space-between;
+          gap: 20px;
+          padding-bottom: 25px;
+          border-bottom: 1px solid var(--cert-line);
           color: var(--cert-muted);
-          font-size: 10px;
-          font-weight: 750;
-          letter-spacing: 0.15em;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 1.7px;
         }
 
-        .cert-eyebrow__dot {
+        .cert-eyebrow > span:first-child {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          color: var(--cert-ink);
+        }
+
+        .cert-eyebrow i {
           width: 8px;
           height: 8px;
           border-radius: 50%;
-          background: #7790ff;
-          box-shadow: 0 0 0 4px rgba(40, 69, 232, 0.2);
+          background: var(--cert-blue);
+          box-shadow: 0 0 0 4px rgba(40, 69, 232, 0.3);
         }
 
-        .cert-header h2 {
-          margin: 0;
-          font-size: clamp(43px, 6vw, 76px);
-          font-weight: 650;
-          line-height: 1.03;
+        .cert-h2 {
+          margin: 70px 0 0;
+          font-size: clamp(46px, 7vw, 100px);
+          font-weight: 750;
+          line-height: 0.98;
           letter-spacing: -0.075em;
         }
 
-        .cert-header h2 span,
-        .cert-bottom__text h3 span {
-          color: #8194ff;
+        .cert-line {
+          display: block;
+          overflow: hidden;
+          padding-bottom: 0.1em;
         }
 
-        .cert-header__main > p {
-          max-width: 510px;
-          margin: 23px 0 0;
+        .cert-line > span {
+          display: inline-block;
+          transform: translateY(108%);
+          transition: transform 950ms cubic-bezier(0.16, 1, 0.3, 1);
+          transition-delay: calc(var(--l) * 120ms);
+        }
+
+        .cert-line--soft {
+          color: rgba(239, 238, 235, 0.55);
+        }
+
+        .cert-head.is-in .cert-line > span {
+          transform: translateY(0);
+        }
+
+        .cert-lead {
+          max-width: 560px;
+          margin: 28px 0 0;
           color: var(--cert-muted);
-          font-size: 14px;
-          line-height: 1.9;
+          font-size: 15px;
+          line-height: 1.85;
+          opacity: 0;
+          transform: translateY(16px);
+          transition: opacity 800ms ease 350ms, transform 800ms ease 350ms;
         }
 
-        .cert-header__side {
-          display: flex;
-          flex-shrink: 0;
-          flex-direction: column;
-          align-items: center;
-          gap: 13px;
+        .cert-head.is-in .cert-lead {
+          opacity: 1;
+          transform: none;
         }
 
-        .cert-header__icon {
-          display: grid;
-          width: 66px;
-          height: 66px;
-          place-items: center;
-          border: 1px solid var(--cert-border);
-          border-radius: 18px;
-          background: rgba(255, 255, 255, 0.04);
-          color: #8194ff;
-          transform: rotate(-8deg);
-        }
-
-        .cert-header__side > span {
-          color: #777770;
-          font-size: 8px;
-          font-weight: 750;
-          letter-spacing: 0.12em;
-        }
-
-        /* Statistics */
+        /* STATS */
 
         .cert-stats {
-          display: flex;
-          align-items: center;
-          gap: 30px;
-          margin-bottom: 26px;
-          padding: 20px 0;
-          border-top: 1px solid var(--cert-border);
-          border-bottom: 1px solid var(--cert-border);
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          margin-top: 64px;
+          border-top: 1px solid var(--cert-line);
+          border-bottom: 1px solid var(--cert-line);
         }
 
         .cert-stat {
           display: flex;
-          align-items: center;
-          gap: 12px;
+          flex-direction: column;
+          gap: 8px;
+          padding: 28px 0 26px 28px;
+          border-left: 1px solid var(--cert-line);
         }
 
-        .cert-stat__number {
-          color: var(--cert-white);
-          font-size: 28px;
-          font-weight: 650;
+        .cert-stat:first-child {
+          padding-left: 0;
+          border-left: 0;
+        }
+
+        .cert-stat__num {
+          font-size: clamp(40px, 5.2vw, 68px);
+          font-weight: 700;
+          line-height: 1;
           letter-spacing: -0.06em;
+          font-variant-numeric: tabular-nums;
         }
 
         .cert-stat__label {
           color: var(--cert-muted);
-          font-size: 9px;
-          font-weight: 750;
-          letter-spacing: 0.12em;
+          font-size: 13px;
+          font-weight: 600;
         }
 
-        .cert-stats__divider {
-          width: 1px;
-          height: 27px;
-          background: var(--cert-border);
-        }
+        /* TIMELINE */
 
-        .cert-stat__message {
-          color: #8e9eff;
-          font-size: 12px;
-          font-weight: 550;
-        }
-
-        /* Cards */
-
-        .cert-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          align-items: stretch;
-          gap: 24px;
-        }
-
-        .cert-card,
-        .cert-upcoming {
-          min-width: 0;
-          overflow: hidden;
-          border: 1px solid var(--cert-border);
-          border-radius: 16px;
-          background: rgba(255, 255, 255, 0.025);
-          opacity: 0;
-          transform: translateY(28px);
-          transition:
-            opacity 700ms ease,
-            transform 700ms ease,
-            border-color 250ms ease,
-            box-shadow 300ms ease;
-        }
-
-        .cert-card {
-          transition-delay: var(--card-delay, 0ms);
-        }
-
-        .cert-card--visible,
-        .cert-upcoming--visible {
-          opacity: 1;
-          transform: translateY(0);
-        }
-
-        .cert-card--visible:hover,
-        .cert-upcoming--visible:hover {
-          transform: translateY(-5px);
-          border-color: rgba(129, 148, 255, 0.4);
-          box-shadow: 0 22px 60px rgba(0, 0, 0, 0.2);
-        }
-
-        /* Completed certificate */
-
-        .cert-preview {
+        .cert-list {
           position: relative;
-          display: block;
-          overflow: hidden;
-          aspect-ratio: 1.48 / 1;
-          background: #fff;
-          text-decoration: none;
+          margin-top: 80px;
+          padding-left: 46px;
         }
 
-        .cert-preview__image {
+        .cert-rail {
+          position: absolute;
+          top: 8px;
+          bottom: 8px;
+          left: 9px;
+          width: 2px;
+          background: var(--cert-line);
+        }
+
+        .cert-rail::after {
+          position: absolute;
+          inset: 0;
+          background: var(--cert-blue);
+          content: "";
+          transform: scaleY(var(--progress, 0));
+          transform-origin: top;
+        }
+
+        .cert-item {
+          position: relative;
+          display: grid;
+          grid-template-columns: 1.1fr 0.9fr;
+          align-items: center;
+          gap: 6%;
+          padding-bottom: 90px;
+        }
+
+        .cert-item:last-child {
+          padding-bottom: 0;
+        }
+
+        .cert-dot {
+          position: absolute;
+          top: 6px;
+          left: -46px;
+          width: 20px;
+          height: 20px;
+          border: 2px solid var(--cert-line);
+          border-radius: 50%;
+          background: var(--cert-bg);
+          transition: background 500ms ease, border-color 500ms ease, box-shadow 500ms ease;
+        }
+
+        .cert-item.is-in .cert-dot {
+          border-color: var(--cert-blue);
+          background: var(--cert-blue);
+          box-shadow: 0 0 0 6px rgba(40, 69, 232, 0.25);
+        }
+
+        /* CERTIFICATE VISUAL */
+
+        .cert-doc-wrap {
+          clip-path: inset(0 100% 0 0);
+          transition: clip-path 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .cert-item.is-in .cert-doc-wrap {
+          clip-path: inset(0 0 0 0);
+        }
+
+        .cert-doc {
+          --rx: 0deg;
+          --ry: 0deg;
+          --gx: 50%;
+          --gy: 50%;
+
+          position: relative;
+          aspect-ratio: 1.48 / 1;
+          overflow: hidden;
+          border: 1px solid var(--cert-line);
+          border-radius: 12px;
+          background: #111111;
+          transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+          transition: transform 200ms ease;
+        }
+
+        .cert-doc--paper {
+          background: #ffffff;
+        }
+
+        .cert-doc img {
           display: block;
           width: 100%;
           height: 100%;
           object-fit: contain;
-          background: #fff;
-          transition: transform 500ms ease;
         }
 
-        .cert-card:hover .cert-preview__image {
-          transform: scale(1.025);
-        }
-
-        .cert-preview__badge {
+        .cert-glare {
           position: absolute;
-          top: 13px;
-          left: 13px;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 9px 12px;
-          border: 1px solid rgba(255, 255, 255, 0.3);
-          border-radius: 999px;
-          background: rgba(23, 23, 23, 0.84);
-          color: #fff;
-          font-size: 10px;
-          font-weight: 650;
-          backdrop-filter: blur(12px);
+          inset: 0;
+          background: radial-gradient(320px circle at var(--gx) var(--gy), rgba(239, 238, 235, 0.2), transparent 60%);
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 300ms ease;
         }
 
-        .cert-preview__badge svg {
-          color: #9aabff;
+        .cert-doc:hover .cert-glare {
+          opacity: 1;
         }
 
-        .cert-preview__open {
-          position: absolute;
-          right: 13px;
-          bottom: 13px;
-          display: grid;
-          width: 42px;
-          height: 42px;
-          place-items: center;
-          border-radius: 50%;
-          background: var(--cert-blue);
-          color: #fff;
-          transition: transform 250ms ease, background 250ms ease;
-        }
-
-        .cert-card:hover .cert-preview__open {
-          transform: rotate(45deg);
-          background: #3b57f1;
-        }
-
-        .cert-placeholder {
+        .cert-poster {
           display: flex;
           width: 100%;
           height: 100%;
           flex-direction: column;
+          justify-content: space-between;
+          padding: clamp(18px, 3vw, 32px);
+          background:
+            radial-gradient(circle at 85% 0%, rgba(40, 69, 232, 0.55), transparent 55%),
+            linear-gradient(rgba(239, 238, 235, 0.05) 1px, transparent 1px) 0 0 / 100% 36px,
+            #111111;
+        }
+
+        .cert-poster__issuer {
+          display: inline-flex;
           align-items: center;
-          justify-content: center;
-          gap: 14px;
-          padding: 23px;
-          background: #fff;
-          color: #121226;
-          text-align: center;
-        }
-
-        .cert-placeholder__brand {
-          font-size: 17px;
+          gap: 10px;
+          font-size: 13px;
           font-weight: 700;
+          letter-spacing: 0.04em;
         }
 
-        .cert-placeholder__eyebrow,
-        .cert-placeholder__bottom {
-          font-size: 8px;
+        .cert-poster strong {
+          display: block;
+          max-width: 14ch;
+          font-size: clamp(24px, 3.4vw, 42px);
           font-weight: 750;
-          letter-spacing: 0.1em;
+          line-height: 1.02;
+          letter-spacing: -0.05em;
         }
 
-        .cert-placeholder h3 {
-          margin: 0;
-          font-size: clamp(20px, 3vw, 31px);
+        .cert-poster div > span {
+          display: block;
+          margin-top: 10px;
+          color: var(--cert-muted);
+          font-size: 14px;
+          font-weight: 600;
         }
 
-        .cert-placeholder p {
-          margin: 0;
-          font-weight: 650;
+        .cert-poster__foot {
+          color: var(--cert-muted);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
         }
 
-        .cert-placeholder__bottom {
-          color: #666;
+        /* DETAILS */
+
+        .cert-rise {
+          opacity: 0;
+          transform: translateY(18px);
+          transition: opacity 700ms ease, transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+          transition-delay: calc(var(--i) * 90ms + 300ms);
         }
 
-        /* Completed details */
-
-        .cert-card__body {
-          padding: 25px;
+        .cert-item.is-in .cert-rise {
+          opacity: 1;
+          transform: none;
         }
 
-        .cert-card__topline {
+        .cert-top {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          margin-bottom: 19px;
+          margin-bottom: 20px;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
         }
 
         .cert-status {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          color: #a4b1ff;
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 0.12em;
+          gap: 9px;
         }
 
-        .cert-status__dot {
-          width: 7px;
-          height: 7px;
+        .cert-status i {
+          width: 8px;
+          height: 8px;
           border-radius: 50%;
-          background: #8296ff;
-          box-shadow: 0 0 0 4px rgba(40, 69, 232, 0.18);
+          background: var(--cert-blue);
+          box-shadow: 0 0 0 4px rgba(40, 69, 232, 0.3);
         }
 
-        .cert-card__number {
-          color: #777770;
-          font-size: 8px;
-          font-weight: 700;
-          letter-spacing: 0.1em;
+        /* IN PROGRESS state */
+
+        @keyframes certStatusPulse {
+          0% {
+            box-shadow: 0 0 0 0 rgba(245, 165, 36, 0.5);
+          }
+          70% {
+            box-shadow: 0 0 0 9px rgba(245, 165, 36, 0);
+          }
+          100% {
+            box-shadow: 0 0 0 0 rgba(245, 165, 36, 0);
+          }
         }
 
-        .cert-card__title {
+        .cert-status--progress {
+          color: var(--cert-progress);
+        }
+
+        .cert-status--progress i {
+          background: var(--cert-progress);
+          box-shadow: 0 0 0 4px rgba(245, 165, 36, 0.28);
+          animation: certStatusPulse 2.4s ease-out infinite;
+        }
+
+        .cert-item--progress.is-in .cert-dot {
+          border-color: var(--cert-progress);
+          background: var(--cert-progress);
+          box-shadow: 0 0 0 6px rgba(245, 165, 36, 0.22);
+        }
+
+        .cert-when {
+          color: var(--cert-muted);
+          letter-spacing: 0.04em;
+        }
+
+        .cert-info h3 {
           margin: 0;
-          font-size: clamp(24px, 3vw, 32px);
-          font-weight: 650;
-          line-height: 1.2;
-          letter-spacing: -0.055em;
+          font-size: clamp(28px, 3.4vw, 44px);
+          font-weight: 750;
+          line-height: 1.04;
+          letter-spacing: -0.05em;
         }
 
-        .cert-card__issuer {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          margin: 12px 0 0;
-          color: #a2a29b;
-          font-size: 12px;
+        .cert-info h3 span {
+          display: block;
+          margin-top: 10px;
+          color: var(--cert-muted);
+          font-size: 15px;
+          font-weight: 600;
+          letter-spacing: 0;
         }
 
-        .cert-card__issuer svg {
-          color: #8e9eff;
+        .cert-desc {
+          max-width: 56ch;
+          margin: 22px 0 0;
+          color: var(--cert-muted);
+          font-size: 15px;
+          line-height: 1.85;
         }
 
-        .cert-card__description {
-          min-height: 72px;
-          margin: 19px 0;
+        .cert-meta {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+          gap: 0 22px;
+          margin: 26px 0 0;
+        }
+
+        .cert-meta div {
+          padding: 13px 0;
+          border-top: 1px solid var(--cert-line);
+        }
+
+        .cert-meta dt {
+          margin-bottom: 5px;
           color: var(--cert-muted);
           font-size: 12px;
-          line-height: 1.9;
+          font-weight: 600;
         }
 
-        .cert-card__meta {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 16px;
-          padding: 18px 0;
-          border-top: 1px solid var(--cert-border);
-          border-bottom: 1px solid var(--cert-border);
+        .cert-meta dd {
+          margin: 0;
+          font-size: 14px;
+          font-weight: 600;
+          line-height: 1.4;
         }
 
-        .cert-card__meta > div {
+        .cert-tags {
           display: flex;
-          flex-direction: column;
+          flex-wrap: wrap;
           gap: 8px;
+          margin: 8px 0 0;
+          padding: 0;
+          list-style: none;
         }
 
-        .cert-meta__label {
-          color: #777770;
-          font-size: 8px;
-          font-weight: 750;
-          letter-spacing: 0.1em;
+        .cert-tags li {
+          padding: 5px 11px;
+          border: 1px solid var(--cert-line);
+          border-radius: 99px;
+          font-size: 12px;
+          font-weight: 600;
         }
 
-        .cert-meta__value {
-          color: #e3e3dd;
-          font-size: 10px;
-          line-height: 1.5;
-        }
+        /* LINKS */
 
-        .cert-credential-link {
-          display: flex;
-          min-height: 48px;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          margin-top: 20px;
-          padding: 0 16px;
-          border: 1px solid rgba(129, 148, 255, 0.35);
-          border-radius: 8px;
-          background: rgba(40, 69, 232, 0.12);
-          color: #dce1ff;
-          font-size: 11px;
-          font-weight: 650;
-          text-decoration: none;
-          transition: background 220ms ease, border-color 220ms ease;
-        }
-
-        .cert-credential-link:hover {
-          border-color: var(--cert-blue);
-          background: var(--cert-blue);
-        }
-
-        /* Programming Hero preview */
-
-        .cert-upcoming__visual {
-          position: relative;
-          display: flex;
-          min-height: 260px;
-          flex-direction: column;
-          justify-content: space-between;
-          overflow: hidden;
-          padding: 22px;
-          background: #202126;
-        }
-
-        .cert-upcoming__image {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          object-position: center;
-          transition: transform 500ms ease;
-        }
-
-        .cert-upcoming:hover .cert-upcoming__image {
-          transform: scale(1.04);
-        }
-
-        .cert-upcoming__overlay {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background: linear-gradient(
-            180deg,
-            rgba(15, 15, 20, 0.68) 0%,
-            rgba(15, 15, 20, 0.08) 45%,
-            rgba(15, 15, 20, 0.72) 100%
-          );
-          pointer-events: none;
-        }
-
-        .cert-upcoming__top,
-        .cert-upcoming__bottom {
-          position: relative;
-          z-index: 2;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-        }
-
-        .cert-upcoming__label {
-          color: #fff;
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 0.13em;
-        }
-
-        .cert-upcoming__icon {
-          display: grid;
-          width: 35px;
-          height: 35px;
-          place-items: center;
-          border: 1px solid rgba(255, 255, 255, 0.35);
-          border-radius: 50%;
-          background: rgba(20, 20, 25, 0.3);
-          color: #fff;
-          backdrop-filter: blur(12px);
-        }
-
-        .cert-upcoming__bottom {
-          color: #fff;
-          font-size: 9px;
-          font-weight: 750;
-          letter-spacing: 0.1em;
-        }
-
-        /* Fallback if image is missing */
-
-        .cert-upcoming__fallback {
-          position: absolute;
-          inset: 0;
-          display: grid;
-          place-items: center;
-          overflow: hidden;
-          background:
-            radial-gradient(
-              circle at 50% 50%,
-              rgba(40, 69, 232, 0.25),
-              transparent 55%
-            ),
-            #202126;
-        }
-
-        .cert-upcoming__grid {
-          position: absolute;
-          inset: 0;
-          background-image:
-            linear-gradient(
-              rgba(255, 255, 255, 0.035) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(255, 255, 255, 0.035) 1px,
-              transparent 1px
-            );
-          background-size: 32px 32px;
-        }
-
-        .cert-upcoming__fallback-center {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 16px;
-          color: #a5b2ff;
-        }
-
-        .cert-upcoming__fallback-center > span {
-          font-size: 8px;
-          font-weight: 750;
-          letter-spacing: 0.15em;
-        }
-
-        .cert-upcoming__orbit {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          width: 145px;
-          height: 145px;
-          border: 1px solid rgba(129, 148, 255, 0.22);
-          border-radius: 50%;
-          animation: cert-orbit 16s linear infinite;
-          transform: translate(-50%, -65%);
-        }
-
-        .cert-upcoming__orbit--two {
-          width: 190px;
-          height: 190px;
-          border-color: rgba(129, 148, 255, 0.12);
-          animation-direction: reverse;
-          animation-duration: 24s;
-        }
-
-        .cert-upcoming__symbol {
-          position: relative;
-          z-index: 1;
-          display: grid;
-          width: 85px;
-          height: 85px;
-          place-items: center;
-          border: 1px solid rgba(129, 148, 255, 0.4);
-          border-radius: 24px;
-          background: rgba(40, 69, 232, 0.18);
-          color: #a6b3ff;
-          box-shadow: 0 0 55px rgba(40, 69, 232, 0.16);
-          backdrop-filter: blur(12px);
-        }
-
-        /* Upcoming details */
-
-        .cert-upcoming__body {
-          padding: 25px;
-        }
-
-        .cert-upcoming__status {
+        .cert-link {
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          color: #a5b2ff;
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 0.1em;
-        }
-
-        .cert-upcoming__body h3 {
-          margin: 18px 0 0;
-          font-size: clamp(26px, 3vw, 34px);
-          font-weight: 650;
-          letter-spacing: -0.06em;
-        }
-
-        .cert-upcoming__category {
-          margin: 10px 0 0;
-          color: #a3a3a0;
-          font-size: 12px;
-        }
-
-        .cert-upcoming__description {
-          min-height: 72px;
-          margin: 19px 0;
-          color: var(--cert-muted);
-          font-size: 12px;
-          line-height: 1.9;
-        }
-
-        .cert-upcoming__progress {
-          padding: 18px 0;
-          border-top: 1px solid var(--cert-border);
-          border-bottom: 1px solid var(--cert-border);
-        }
-
-        .cert-upcoming__progress-line {
-          display: block;
-          height: 3px;
-          overflow: hidden;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.09);
-        }
-
-        .cert-upcoming__progress-line span {
-          display: block;
-          width: 35%;
-          height: 100%;
-          border-radius: inherit;
-          background: #6f87ff;
-        }
-
-        .cert-upcoming__progress-text {
-          display: block;
-          margin-top: 11px;
-          color: #777770;
-          font-size: 8px;
-          font-weight: 750;
-          letter-spacing: 0.12em;
-        }
-
-        .cert-upcoming__footer {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding-top: 20px;
-          color: #aab5ff;
-        }
-
-        .cert-upcoming__footer > span {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-size: 11px;
-          font-weight: 650;
-        }
-
-        .cert-upcoming__live-dot {
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: #8da0ff;
-          box-shadow: 0 0 0 4px rgba(40, 69, 232, 0.18);
-        }
-
-        /* Bottom CTA */
-
-        .cert-bottom {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 25px;
-          margin-top: 90px;
-          padding: 38px 0;
-          border-top: 1px solid var(--cert-border);
-          border-bottom: 1px solid var(--cert-border);
-        }
-
-        .cert-bottom__eyebrow {
-          color: var(--cert-muted);
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 0.15em;
-        }
-
-        .cert-bottom__text h3 {
-          margin: 14px 0 0;
-          font-size: clamp(32px, 5vw, 52px);
-          font-weight: 650;
-          line-height: 1.08;
-          letter-spacing: -0.065em;
-        }
-
-        .cert-bottom__link {
-          display: inline-flex;
-          flex-shrink: 0;
-          align-items: center;
-          gap: 18px;
-          padding: 8px 8px 8px 19px;
-          border: 1px solid rgba(129, 148, 255, 0.45);
-          border-radius: 999px;
-          background: rgba(40, 69, 232, 0.12);
-          color: #e0e4ff;
-          font-size: 11px;
-          font-weight: 650;
+          gap: 12px;
+          margin-top: 28px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid currentColor;
+          color: var(--cert-ink);
+          font-size: 13px;
+          font-weight: 700;
           text-decoration: none;
-          transition: background 220ms ease, border-color 220ms ease;
+          transition: border-color 250ms ease;
         }
 
-        .cert-bottom__link:hover {
-          border-color: var(--cert-blue);
-          background: var(--cert-blue);
+        .cert-link svg {
+          transition: transform 250ms ease;
         }
 
-        .cert-bottom__link-icon {
-          display: grid;
-          width: 37px;
-          height: 37px;
-          place-items: center;
-          border-radius: 50%;
-          background: #efeeeb;
-          color: #171717;
-          transition: transform 220ms ease;
+        .cert-link:hover {
+          border-bottom-color: var(--cert-blue);
         }
 
-        .cert-bottom__link:hover .cert-bottom__link-icon {
-          transform: rotate(-45deg);
+        .cert-link:hover svg {
+          transform: translate(3px, -3px);
         }
 
-        .cert-footer {
+        .cert-link--soft {
+          color: var(--cert-muted);
+        }
+
+        .cert-link:focus-visible {
+          outline: 2px solid var(--cert-ink);
+          outline-offset: 5px;
+        }
+
+        /* CTA */
+
+        .cert-cta {
           display: flex;
+          align-items: flex-end;
           justify-content: space-between;
-          gap: 15px;
-          padding-top: 23px;
-          color: #74746f;
-          font-size: 8px;
+          flex-wrap: wrap;
+          gap: 30px;
+          margin-top: 110px;
+          padding-top: 44px;
+          border-top: 1px solid var(--cert-line);
+        }
+
+        .cert-cta h3 {
+          margin: 0;
+          font-size: clamp(34px, 5vw, 62px);
           font-weight: 750;
-          letter-spacing: 0.12em;
+          line-height: 1.02;
+          letter-spacing: -0.07em;
         }
 
-        @keyframes cert-orbit {
-          from {
-            transform: translate(-50%, -65%) rotate(0deg);
-          }
-
-          to {
-            transform: translate(-50%, -65%) rotate(360deg);
-          }
+        .cert-cta h3 span {
+          display: block;
+          margin-top: 14px;
+          color: var(--cert-muted);
+          font-size: clamp(15px, 1.6vw, 18px);
+          font-weight: 600;
+          letter-spacing: 0;
         }
 
-        /* Tablet */
+        .cert-cta__links {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 16px 34px;
+        }
+
+        .cert-cta__links .cert-link {
+          margin-top: 0;
+        }
+
+        /* TABLET */
 
         @media (max-width: 900px) {
           .cert-container {
             width: calc(100% - 48px);
           }
 
-          .cert-header {
-            align-items: flex-start;
+          .cert-h2 {
+            margin-top: 50px;
           }
 
-          .cert-header__side {
-            padding-top: 25px;
-          }
-
-          .cert-grid {
-            gap: 18px;
-          }
-
-          .cert-card__body,
-          .cert-upcoming__body {
-            padding: 20px;
-          }
-
-          .cert-card__description,
-          .cert-upcoming__description {
-            min-height: 0;
+          .cert-item {
+            grid-template-columns: 1fr;
+            gap: 32px;
+            padding-bottom: 70px;
           }
         }
 
-        /* Mobile */
+        /* MOBILE */
 
         @media (max-width: 600px) {
           .cert-section {
-            padding: 72px 0 28px;
+            padding: 72px 0 50px;
           }
 
           .cert-container {
             width: calc(100% - 36px);
           }
 
-          .cert-header {
-            flex-direction: column;
-            gap: 22px;
-            margin-bottom: 35px;
-          }
-
           .cert-eyebrow {
-            margin-bottom: 18px;
-            font-size: 8px;
+            font-size: 10px;
+            letter-spacing: 1.2px;
           }
 
-          .cert-header h2 {
-            font-size: clamp(39px, 10vw, 52px);
-          }
-
-          .cert-header__main > p {
-            margin-top: 17px;
-            font-size: 12px;
-          }
-
-          .cert-header__side {
-            flex-direction: row;
-            gap: 12px;
-            padding-top: 0;
-          }
-
-          .cert-header__icon {
-            width: 43px;
-            height: 43px;
-            border-radius: 12px;
-          }
-
-          .cert-header__icon svg {
-            width: 21px;
+          .cert-lead {
+            font-size: 14px;
           }
 
           .cert-stats {
-            flex-wrap: wrap;
-            gap: 13px;
-            padding: 16px 0;
+            grid-template-columns: 1fr;
+            margin-top: 44px;
           }
 
           .cert-stat {
-            gap: 7px;
+            flex-direction: row;
+            align-items: baseline;
+            justify-content: space-between;
+            padding: 18px 0;
+            border-left: 0;
+            border-top: 1px solid var(--cert-line);
           }
 
-          .cert-stat__number {
-            font-size: 22px;
+          .cert-stat:first-child {
+            border-top: 0;
           }
 
-          .cert-stat__label {
-            font-size: 8px;
+          .cert-stat__num {
+            font-size: 36px;
           }
 
-          .cert-stats__divider {
-            height: 22px;
+          .cert-list {
+            margin-top: 56px;
+            padding-left: 34px;
           }
 
-          .cert-stat--message {
-            width: 100%;
+          .cert-rail {
+            left: 6px;
           }
 
-          .cert-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 20px;
+          .cert-dot {
+            left: -34px;
+            width: 14px;
+            height: 14px;
           }
 
-          .cert-preview {
-            aspect-ratio: 1.32 / 1;
+          .cert-info h3 {
+            font-size: 28px;
           }
 
-          .cert-card__body,
-          .cert-upcoming__body {
-            padding: 21px 18px;
+          .cert-desc {
+            font-size: 14px;
           }
 
-          .cert-card__title,
-          .cert-upcoming__body h3 {
-            font-size: 27px;
-          }
-
-          .cert-card__description,
-          .cert-upcoming__description {
-            font-size: 12px;
-          }
-
-          .cert-card__meta {
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-          }
-
-          .cert-meta__value {
-            font-size: 9px;
-          }
-
-          .cert-upcoming__visual {
-            min-height: 250px;
-          }
-
-          .cert-bottom {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 23px;
-            margin-top: 65px;
-            padding: 30px 0;
-          }
-
-          .cert-bottom__text h3 {
-            font-size: 37px;
-          }
-
-          .cert-footer {
-            flex-direction: column;
-            gap: 12px;
-            font-size: 8px;
+          .cert-cta {
+            margin-top: 72px;
           }
         }
+
+        /* REDUCED MOTION */
 
         @media (prefers-reduced-motion: reduce) {
           .cert-section *,
           .cert-section *::before,
           .cert-section *::after {
-            animation-duration: 0.01ms !important;
-            animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
+            transition-delay: 0ms !important;
           }
 
-          .cert-header,
-          .cert-card,
-          .cert-upcoming {
+          .cert-line > span,
+          .cert-lead,
+          .cert-rise {
             opacity: 1;
             transform: none;
+          }
+
+          .cert-doc-wrap {
+            clip-path: none;
+          }
+
+          .cert-status--progress i {
+            animation: none;
           }
         }
       `}</style>

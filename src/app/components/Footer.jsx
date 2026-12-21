@@ -1,1403 +1,672 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
+import { FaGithub, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
 
-import {
-  ArrowUpRight,
-  ArrowRight,
-  Check,
-  Copy,
-  Mail,
-  MessageCircle,
-} from "lucide-react";
+/* =========================================
+   EDIT YOUR CONTENT HERE
+========================================= */
 
-import { FaGithub, FaLinkedinIn } from "react-icons/fa";
-
+const NAME = "Montasir Islam";
 const EMAIL = "montasirislamsemanto@gmail.com";
+
+const NAV_LINKS = [
+  { label: "Home", href: "#home" },
+  { label: "About", href: "#about" },
+  { label: "Projects", href: "#projects" },
+  { label: "Skills", href: "#skills" },
+  { label: "Certifications", href: "#certifications" },
+  { label: "Contact", href: "#contact" },
+];
 
 const SOCIAL_LINKS = [
   {
     label: "GitHub",
     href: "https://github.com/Montasir180",
-    icon: FaGithub,
+    Icon: FaGithub,
+    external: true,
   },
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/montasir-islam-279774454",
-    icon: FaLinkedinIn,
-  },
-  {
-    label: "Gmail",
-    href: `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}`,
-    icon: Mail,
+    Icon: FaLinkedinIn,
+    external: true,
   },
   {
     label: "WhatsApp",
     href: "https://wa.me/8801616581120",
-    icon: MessageCircle,
+    Icon: FaWhatsapp,
+    external: true,
+  },
+  {
+    label: "Email",
+    href: `mailto:${EMAIL}`,
+    Icon: Mail,
+    external: false,
   },
 ];
 
-const FOOTER_LINKS = {
-  Explore: [
-    { label: "Home", href: "#home" },
-    { label: "About", href: "#about" },
-    { label: "Projects", href: "#projects" },
-    { label: "Skills", href: "#skills" },
-  ],
-
-  More: [
-    { label: "Certifications", href: "#certifications" },
-    { label: "Contact", href: "#contact" },
-  ],
-};
+/* =========================================
+   FOOTER
+========================================= */
 
 export default function Footer() {
+  const footerRef = useRef(null);
+  const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const footerRef = useRef(null);
-
-  // Scroll reveal animation
   useEffect(() => {
     const footer = footerRef.current;
-
     if (!footer) return;
 
-    const elements = footer.querySelectorAll(".footer-reveal");
-
-    if (!("IntersectionObserver" in window)) {
-      elements.forEach((element) => {
-        element.classList.add("footer-visible");
-      });
-
-      return;
+    if (typeof IntersectionObserver === "undefined") {
+      const id = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(id);
     }
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("footer-visible");
-            observer.unobserve(entry.target);
-          }
-        });
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
       },
-      {
-        threshold: 0.12,
-        rootMargin: "0px 0px -30px 0px",
-      }
+      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
     );
 
-    elements.forEach((element) => {
-      observer.observe(element);
-    });
-
+    observer.observe(footer);
     return () => observer.disconnect();
   }, []);
 
-  // Copy email
-  async function handleCopyEmail() {
+  async function copyEmail() {
     try {
       await navigator.clipboard.writeText(EMAIL);
-
       setCopied(true);
-
-      window.setTimeout(() => {
-        setCopied(false);
-      }, 2000);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
       window.location.href = `mailto:${EMAIL}`;
     }
   }
 
+  function backToTop() {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  }
+
   return (
     <footer
       ref={footerRef}
-      className="portfolio-footer"
+      className={`ft ${visible ? "is-in" : ""}`}
+      aria-label="Site footer"
     >
-      {/* ANIMATED BACKGROUND */}
+      <div className="ft-container">
+        {/* TOP ROW */}
 
-      <div
-        className="footer-background"
-        aria-hidden="true"
-      >
-        <div className="footer-orb footer-orb-one" />
-        <div className="footer-orb footer-orb-two" />
-
-        <div className="footer-background-grid" />
-      </div>
-
-      <div className="footer-container">
-
-        {/* =====================================
-            CTA SECTION
-        ===================================== */}
-
-        <section className="footer-cta">
-          <div className="footer-cta-top footer-reveal">
-            <span className="footer-eyebrow">
-              <span className="footer-status-dot" />
-              AVAILABLE FOR SELECT PROJECTS
-            </span>
-
-            <span className="footer-cta-index">
-              LET&apos;S CONNECT / 2026
-            </span>
-          </div>
-
-          <div className="footer-heading-wrapper footer-reveal">
-            <h2 className="footer-heading">
-              <span className="footer-heading-line">
-                Have an idea?
-              </span>
-
-              <span className="footer-heading-line footer-heading-accent">
-                Let&apos;s make it happen.
-              </span>
-            </h2>
-          </div>
-
-          <p className="footer-description footer-reveal">
-            Have a project in mind, need a developer, or
-            just want to exchange ideas? My inbox is always
-            open.
+        <div className="ft-top ft-rise" style={{ "--i": 0 }}>
+          <p className="ft-status">
+            <i className="ft-dot" />
+            Open to remote junior and part-time roles
           </p>
 
-          <div className="footer-cta-actions footer-reveal">
-            <a
-              href="#contact"
-              className="footer-cta-button"
-            >
-              <span>Start a conversation</span>
-
-              <span className="footer-button-icon">
-                <ArrowUpRight size={18} />
-              </span>
-
-              <span
-                className="footer-button-shine"
-                aria-hidden="true"
-              />
-            </a>
-
-            <span className="footer-cta-caption">
-              HAVE SOMETHING IN MIND?
-            </span>
-          </div>
-        </section>
-
-        {/* =====================================
-            MAIN FOOTER
-        ===================================== */}
-
-        <div className="footer-main">
-
-          {/* BRAND */}
-
-          <div
-            className="footer-brand footer-reveal"
-            style={{ "--footer-delay": "0ms" }}
+          <button
+            type="button"
+            className="ft-up"
+            onClick={backToTop}
+            aria-label="Back to top"
           >
-            <a
-              href="#home"
-              className="footer-logo"
-              aria-label="Montasir Islam - Back to home"
-            >
-              <span className="footer-logo-frame">
+            <ArrowUp size={20} aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* MAIN GRID */}
+
+        <div className="ft-grid">
+          <div className="ft-brand">
+            <a href="#home" className="ft-logo ft-rise" style={{ "--i": 1 }}>
+              <span className="ft-logo__frame">
                 <img
                   src="/Abstract%20Black%20Arc%20Emblem.png"
-                  alt="Montasir Islam logo"
-                  className="footer-logo-image"
+                  alt=""
+                  width="34"
+                  height="34"
                 />
               </span>
-
-              <span className="footer-logo-name">
-                Montasir Islam
-              </span>
+              <span>{NAME}</span>
             </a>
 
-            <p className="footer-brand-description">
-              Web developer, writer, and lifelong learner.
-              <br />
-              Building meaningful things for the web.
+            <p className="ft-about ft-rise" style={{ "--i": 2 }}>
+              Junior full stack developer building web apps with Next.js,
+              MongoDB and Stripe.
             </p>
 
             <button
               type="button"
-              onClick={handleCopyEmail}
-              className={`footer-email-button ${
-                copied ? "footer-email-copied" : ""
-              }`}
+              className="ft-email ft-rise"
+              style={{ "--i": 3 }}
+              onClick={copyEmail}
               aria-label="Copy email address"
             >
-              <span className="footer-email-icon">
-                <Mail size={16} />
-              </span>
-
-              <span className="footer-email-text">
-                {EMAIL}
-              </span>
-
-              <span className="footer-copy-icon">
+              <span className="ft-email__text">{EMAIL}</span>
+              <span className="ft-email__state" aria-live="polite">
                 {copied ? (
-                  <Check size={15} />
+                  <Check size={15} aria-hidden="true" />
                 ) : (
-                  <Copy size={15} />
+                  <Copy size={15} aria-hidden="true" />
                 )}
+                {copied ? "Copied" : "Copy"}
               </span>
-
-              {copied && (
-                <span className="footer-copy-feedback">
-                  Copied!
-                </span>
-              )}
             </button>
           </div>
 
-          {/* NAVIGATION */}
-
-          {Object.entries(FOOTER_LINKS).map(
-            ([title, links], index) => (
-              <div
-                className="footer-nav-column footer-reveal"
-                key={title}
-                style={{
-                  "--footer-delay": `${120 + index * 100}ms`,
-                }}
-              >
-                <h3 className="footer-column-heading">
-                  <span className="footer-heading-marker" />
-                  {title}
-                </h3>
-
-                <ul>
-                  {links.map((link, linkIndex) => (
-                    <li
-                      key={link.label}
-                      style={{
-                        "--footer-link-delay": `${linkIndex * 60}ms`,
-                      }}
-                    >
-                      <a href={link.href}>
-                        <span>{link.label}</span>
-
-                        <ArrowUpRight size={14} />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          )}
-
-          {/* SOCIAL LINKS */}
-
-          <div
-            className="footer-social-column footer-reveal"
-            style={{ "--footer-delay": "320ms" }}
-          >
-            <h3 className="footer-column-heading">
-              <span className="footer-heading-marker" />
-              Find me online
+          <nav className="ft-col" aria-label="Footer navigation">
+            <h3 className="ft-col__title ft-rise" style={{ "--i": 2 }}>
+              Navigate
             </h3>
 
-            <div className="footer-socials">
-              {SOCIAL_LINKS.map(
-                ({ label, href, icon: Icon }, index) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="footer-social-link"
-                    aria-label={label}
-                    title={label}
-                    style={{
-                      "--footer-social-delay": `${index * 70}ms`,
-                    }}
-                  >
-                    <Icon size={18} />
-
-                    <ArrowUpRight
-                      size={12}
-                      className="footer-social-arrow"
-                    />
+            <ul>
+              {NAV_LINKS.map((link, index) => (
+                <li
+                  key={link.label}
+                  className="ft-rise"
+                  style={{ "--i": 3 + index }}
+                >
+                  <a className="ft-link" href={link.href}>
+                    <span>{link.label}</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
                   </a>
-                )
-              )}
-            </div>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-            <p className="footer-social-note">
-              Good things happen when
-              <br />
-              creative minds connect.
-            </p>
+          <div className="ft-col">
+            <h3 className="ft-col__title ft-rise" style={{ "--i": 3 }}>
+              Connect
+            </h3>
+
+            <ul>
+              {SOCIAL_LINKS.map(({ label, href, Icon, external }, index) => (
+                <li
+                  key={label}
+                  className="ft-rise"
+                  style={{ "--i": 4 + index }}
+                >
+                  <a
+                    className="ft-link"
+                    href={href}
+                    {...(external
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{label}</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* =====================================
-            COPYRIGHT
-        ===================================== */}
+        {/* WORDMARK */}
 
-        <div className="footer-bottom footer-reveal">
-          <p className="footer-copyright">
-            © 2026 Montasir Islam.
-            <span> Made with intention.</span>
-          </p>
-
-          <a
-            href="#home"
-            className="footer-back-to-top"
-          >
-            <span>Back to top</span>
-
-            <span className="footer-top-icon">
-              <ArrowRight size={15} />
-            </span>
-          </a>
-
-          <p className="footer-location">
-            <span className="footer-location-dot" />
-            Designed &amp; built with care
-          </p>
+        <div className="ft-wordmark" role="img" aria-label={NAME}>
+          {NAME.split("").map((char, index) =>
+            char === " " ? (
+              <span key={index} className="ft-space" aria-hidden="true" />
+            ) : (
+              <span
+                key={index}
+                className="ft-letter"
+                aria-hidden="true"
+              >
+                <span style={{ "--c": index }}>{char}</span>
+              </span>
+            )
+          )}
         </div>
 
-        {/* BOTTOM SIGNATURE */}
+        {/* BOTTOM */}
 
-        <div className="footer-signature footer-reveal">
-          <span>DESIGNED WITH INTENTION.</span>
-
-          <span className="footer-signature-center">
-            <span />
-            MONTASIR ISLAM
-            <span />
+        <div className="ft-bottom ft-rise" style={{ "--i": 9 }}>
+          <span>
+            &copy; {new Date().getFullYear()} {NAME}
           </span>
-
-          <span>BUILT TO CONNECT.</span>
+          <span>Built with Next.js</span>
         </div>
       </div>
 
-      {/* =====================================
-          COMPONENT CSS
-      ===================================== */}
-
       <style>{`
-        .portfolio-footer {
-          --footer-bg: #efeeeb;
-          --footer-ink: #171717;
-          --footer-muted: #77756f;
-          --footer-accent: #2845e8;
+        .ft {
+          --ft-bg: #111111;
+          --ft-ink: #efeeeb;
+          --ft-blue: #2845e8;
+          --ft-muted: rgba(239, 238, 235, 0.68);
+          --ft-line: rgba(239, 238, 235, 0.16);
 
           position: relative;
-          isolation: isolate;
           overflow: hidden;
-          background: var(--footer-bg);
-          color: var(--footer-ink);
-          font-family: inherit;
+          isolation: isolate;
+          padding: 70px 0 28px;
+          background: var(--ft-bg);
+          color: var(--ft-ink);
+          font-family: Arial, Helvetica, sans-serif;
         }
 
-        .portfolio-footer *,
-        .portfolio-footer *::before,
-        .portfolio-footer *::after {
+        .ft,
+        .ft * {
           box-sizing: border-box;
         }
 
-        /* =====================================
-           BACKGROUND
-        ===================================== */
-
-        .footer-background {
+        .ft::before {
           position: absolute;
+          bottom: -300px;
+          left: -200px;
           z-index: -1;
-          inset: 0;
-          overflow: hidden;
+          width: 650px;
+          height: 650px;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(40, 69, 232, 0.22), transparent 68%);
+          content: "";
           pointer-events: none;
         }
 
-        .footer-background-grid {
-          position: absolute;
-          inset: 0;
-          opacity: 0.19;
-          background-image:
-            linear-gradient(
-              rgba(23, 23, 23, 0.035) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(23, 23, 23, 0.035) 1px,
-              transparent 1px
-            );
-          background-size: 46px 46px;
-          mask-image: linear-gradient(
-            to bottom,
-            transparent,
-            black 25%,
-            black 75%,
-            transparent
-          );
+        .ft-container {
+          width: min(1180px, calc(100% - 64px));
+          margin: 0 auto;
         }
 
-        .footer-orb {
-          position: absolute;
-          width: 350px;
-          aspect-ratio: 1;
-          border-radius: 50%;
-          background: rgba(40, 69, 232, 0.055);
-          filter: blur(75px);
-          will-change: transform;
-        }
+        /* Reveal */
 
-        .footer-orb-one {
-          top: -130px;
-          right: -130px;
-          animation: footer-orb-float 15s ease-in-out infinite;
-        }
-
-        .footer-orb-two {
-          top: 40%;
-          left: -220px;
-          animation: footer-orb-float 18s ease-in-out infinite reverse;
-        }
-
-        /* =====================================
-           CONTAINER
-        ===================================== */
-
-        .footer-container {
-          position: relative;
-          width: min(100% - 64px, 1440px);
-          margin-inline: auto;
-        }
-
-        /* =====================================
-           SCROLL REVEAL
-        ===================================== */
-
-        .footer-reveal {
+        .ft-rise {
           opacity: 0;
-          transform: translate3d(0, 28px, 0);
+          transform: translateY(22px);
           transition:
-            opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
-            transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
-          transition-delay: var(--footer-delay, 0ms);
+            opacity 800ms ease,
+            transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+          transition-delay: calc(var(--i, 0) * 70ms + 100ms);
         }
 
-        .footer-reveal.footer-visible {
+        .ft.is-in .ft-rise {
           opacity: 1;
-          transform: translate3d(0, 0, 0);
+          transform: none;
         }
 
-        /* =====================================
-           CTA SECTION
-        ===================================== */
+        /* Top row */
 
-        .footer-cta {
-          position: relative;
-          padding: 76px 0 78px;
-          border-bottom: 1px solid rgba(23, 23, 23, 0.14);
-        }
-
-        .footer-cta-top {
+        .ft-top {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 20px;
-          margin-bottom: 45px;
+          padding-bottom: 28px;
+          border-bottom: 1px solid var(--ft-line);
         }
 
-        .footer-eyebrow,
-        .footer-cta-index {
+        .ft-status {
           display: inline-flex;
           align-items: center;
           gap: 10px;
-          color: var(--footer-muted);
-          font-size: 10px;
+          margin: 0;
+          font-size: 13px;
           font-weight: 700;
-          letter-spacing: 1.5px;
         }
 
-        .footer-status-dot,
-        .footer-location-dot {
-          display: inline-block;
+        .ft-dot {
           width: 8px;
           height: 8px;
           flex-shrink: 0;
           border-radius: 50%;
-          background: var(--footer-accent);
+          background: var(--ft-blue);
+          animation: ft-pulse 2.2s ease-in-out infinite;
         }
 
-        .footer-status-dot {
-          box-shadow: 0 0 0 4px rgba(40, 69, 232, 0.08);
-          animation: footer-pulse 2.2s ease-in-out infinite;
-        }
-
-        /* =====================================
-           HEADING
-        ===================================== */
-
-        .footer-heading-wrapper {
-          position: relative;
-        }
-
-        .footer-heading {
-          position: relative;
-          z-index: 1;
-          max-width: 1050px;
-          margin: 0;
-          font-size: clamp(46px, 8vw, 112px);
-          font-weight: 650;
-          line-height: 0.99;
-          letter-spacing: -0.075em;
-        }
-
-        .footer-heading-line {
-          display: block;
-          width: fit-content;
-          max-width: 100%;
-          animation: footer-title-enter 1.05s both;
-        }
-
-        .footer-heading-accent {
-          color: var(--footer-accent);
-          animation-delay: 120ms;
-        }
-
-        .footer-heading-accent::after {
-          display: block;
-          width: 100%;
-          height: 2px;
-          margin-top: 9px;
-          background: var(--footer-accent);
-          content: "";
-          transform: scaleX(0);
-          transform-origin: left;
-          animation: footer-underline 1s 850ms forwards;
-        }
-
-        /* =====================================
-           DESCRIPTION
-        ===================================== */
-
-        .footer-description {
-          max-width: 470px;
-          margin: 30px 0 28px;
-          color: #686760;
-          font-size: 14px;
-          line-height: 1.9;
-        }
-
-        /* =====================================
-           CTA BUTTON
-        ===================================== */
-
-        .footer-cta-actions {
-          display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 23px;
-        }
-
-        .footer-cta-button {
-          position: relative;
-          display: inline-flex;
-          min-height: 54px;
-          align-items: center;
-          justify-content: space-between;
-          gap: 22px;
-          overflow: hidden;
-          padding: 7px 8px 7px 20px;
-          border: 1px solid var(--footer-accent);
-          border-radius: 5px;
-          background: var(--footer-accent);
-          color: #ffffff;
-          font-size: 12px;
-          font-weight: 650;
-          text-decoration: none;
-          isolation: isolate;
-          transition:
-            transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
-            background 300ms ease,
-            color 300ms ease,
-            box-shadow 300ms ease;
-        }
-
-        .footer-cta-button:hover {
-          transform: translateY(-4px);
-          background: var(--footer-bg);
-          color: var(--footer-accent);
-          box-shadow: 0 12px 30px rgba(40, 69, 232, 0.12);
-        }
-
-        .footer-cta-button:active {
-          transform: translateY(-1px);
-        }
-
-        .footer-cta-button:focus-visible {
-          outline: 2px solid var(--footer-accent);
-          outline-offset: 4px;
-        }
-
-        .footer-button-icon {
-          position: relative;
-          z-index: 2;
+        .ft-up {
           display: grid;
-          width: 38px;
-          height: 38px;
-          flex-shrink: 0;
+          width: 52px;
+          height: 52px;
           place-items: center;
-          border-radius: 3px;
-          background: var(--footer-bg);
-          color: var(--footer-accent);
-          transition:
-            transform 350ms ease,
-            border-radius 350ms ease;
-        }
-
-        .footer-cta-button:hover .footer-button-icon {
-          transform: rotate(45deg);
+          border: 1px solid var(--ft-line);
           border-radius: 50%;
+          background: transparent;
+          color: var(--ft-ink);
+          cursor: pointer;
+          transition:
+            background 300ms ease,
+            border-color 300ms ease,
+            transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .footer-button-shine {
-          position: absolute;
-          z-index: 1;
-          top: -100%;
-          left: -60%;
-          width: 35%;
-          height: 300%;
-          background: rgba(255, 255, 255, 0.17);
-          transform: rotate(25deg);
-          pointer-events: none;
+        .ft-up:hover {
+          border-color: var(--ft-blue);
+          background: var(--ft-blue);
+          transform: translateY(-4px);
         }
 
-        .footer-cta-button:hover .footer-button-shine {
-          animation: footer-button-shine 750ms ease;
-        }
+        /* Grid */
 
-        .footer-cta-caption {
-          color: var(--footer-muted);
-          font-size: 9px;
-          font-weight: 750;
-          letter-spacing: 1.3px;
-        }
-
-        /* =====================================
-           MAIN FOOTER GRID
-        ===================================== */
-
-        .footer-main {
+        .ft-grid {
           display: grid;
-          grid-template-columns: 1.7fr 0.75fr 0.9fr 0.9fr;
-          gap: 42px;
-          padding: 58px 0 55px;
+          grid-template-columns: 1.5fr 0.7fr 0.8fr;
+          gap: 60px;
+          padding: 64px 0 80px;
         }
 
-        .footer-brand,
-        .footer-nav-column,
-        .footer-social-column {
+        .ft-brand,
+        .ft-col {
           min-width: 0;
         }
 
-        /* =====================================
-           BRAND
-        ===================================== */
-
-        .footer-logo {
+        .ft-logo {
           display: inline-flex;
           align-items: center;
-          gap: 12px;
-          color: var(--footer-ink);
+          gap: 14px;
+          color: var(--ft-ink);
+          font-size: 18px;
+          font-weight: 750;
+          letter-spacing: -0.03em;
           text-decoration: none;
         }
 
-        .footer-logo-frame {
+        .ft-logo__frame {
           display: grid;
-          width: 46px;
-          height: 46px;
+          width: 48px;
+          height: 48px;
           flex-shrink: 0;
           place-items: center;
-          overflow: hidden;
-          border: 1px solid rgba(23, 23, 23, 0.1);
           border-radius: 12px;
-          background: rgba(255, 255, 255, 0.38);
-          transition:
-            border-color 300ms ease,
-            background 300ms ease,
-            transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+          background: var(--ft-ink);
+          transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .footer-logo-image {
+        .ft-logo:hover .ft-logo__frame {
+          transform: rotate(-6deg) translateY(-2px);
+        }
+
+        .ft-logo img {
           display: block;
-          width: 35px;
-          height: 35px;
+          width: 34px;
+          height: 34px;
           object-fit: contain;
-          transition: transform 450ms ease;
         }
 
-        .footer-logo:hover .footer-logo-frame {
-          transform: translateY(-3px) rotate(-4deg);
-          border-color: var(--footer-accent);
-          background: rgba(40, 69, 232, 0.055);
-        }
-
-        .footer-logo:hover .footer-logo-image {
-          transform: scale(1.08);
-        }
-
-        .footer-logo-name {
+        .ft-about {
+          max-width: 36ch;
+          margin: 24px 0 0;
+          color: var(--ft-muted);
           font-size: 15px;
-          font-weight: 750;
-          letter-spacing: -0.4px;
-          transition: color 250ms ease;
+          line-height: 1.8;
         }
 
-        .footer-logo:hover .footer-logo-name {
-          color: var(--footer-accent);
-        }
-
-        .footer-brand-description {
-          margin: 21px 0;
-          color: var(--footer-muted);
-          font-size: 12px;
-          line-height: 1.9;
-        }
-
-        /* =====================================
-           EMAIL BUTTON
-        ===================================== */
-
-        .footer-email-button {
-          position: relative;
+        .ft-email {
           display: inline-flex;
           max-width: 100%;
+          flex-wrap: wrap;
           align-items: center;
-          gap: 9px;
-          padding: 8px 0;
+          gap: 10px 16px;
+          margin-top: 28px;
+          padding: 0 0 8px;
           border: 0;
-          background: transparent;
-          color: var(--footer-ink);
-          font-family: inherit;
-          font-size: 11px;
+          border-bottom: 1px solid var(--ft-line);
+          background: none;
+          color: var(--ft-ink);
+          font: inherit;
+          font-size: 15px;
+          font-weight: 700;
           text-align: left;
           cursor: pointer;
+          transition: border-color 300ms ease;
         }
 
-        .footer-email-icon,
-        .footer-copy-icon {
-          display: grid;
-          flex-shrink: 0;
-          place-items: center;
-          color: var(--footer-accent);
-          transition: transform 250ms ease;
+        .ft-email:hover {
+          border-bottom-color: var(--ft-ink);
         }
 
-        .footer-email-button:hover .footer-email-icon {
-          transform: translateY(-2px);
-        }
-
-        .footer-email-text {
+        .ft-email__text {
           overflow-wrap: anywhere;
-          transition: color 250ms ease;
         }
 
-        .footer-email-button:hover .footer-email-text {
-          color: var(--footer-accent);
-        }
-
-        .footer-copy-icon {
-          margin-left: 3px;
-        }
-
-        .footer-email-button:hover .footer-copy-icon {
-          transform: scale(1.12);
-        }
-
-        .footer-email-copied .footer-copy-icon {
-          animation: footer-copy-success 350ms ease;
-        }
-
-        .footer-copy-feedback {
-          position: absolute;
-          top: -15px;
-          right: 0;
-          color: var(--footer-accent);
-          font-size: 10px;
-          animation: footer-feedback-enter 300ms ease both;
-        }
-
-        /* =====================================
-           NAVIGATION HEADINGS
-        ===================================== */
-
-        .footer-column-heading {
-          display: flex;
+        .ft-email__state {
+          display: inline-flex;
           align-items: center;
-          gap: 9px;
-          margin: 4px 0 24px;
-          font-size: 11px;
-          font-weight: 750;
-          letter-spacing: 0.7px;
+          gap: 7px;
+          color: var(--ft-muted);
+          font-size: 12px;
+          font-weight: 700;
+        }
+
+        /* Columns */
+
+        .ft-col__title {
+          margin: 0 0 20px;
+          color: var(--ft-muted);
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
           text-transform: uppercase;
         }
 
-        .footer-heading-marker {
-          display: block;
-          width: 6px;
-          height: 6px;
-          flex-shrink: 0;
-          border-radius: 50%;
-          background: var(--footer-accent);
-          transition:
-            transform 300ms ease,
-            box-shadow 300ms ease;
-        }
-
-        .footer-nav-column:hover .footer-heading-marker,
-        .footer-social-column:hover .footer-heading-marker {
-          transform: scale(1.35);
-          box-shadow: 0 0 0 4px rgba(40, 69, 232, 0.09);
-        }
-
-        /* =====================================
-           NAVIGATION LINKS
-        ===================================== */
-
-        .footer-nav-column ul {
-          display: flex;
-          flex-direction: column;
-          gap: 15px;
+        .ft-col ul {
           margin: 0;
           padding: 0;
           list-style: none;
         }
 
-        .footer-nav-column li {
-          opacity: 0;
-          transform: translateY(8px);
-          animation: footer-link-enter 550ms forwards;
-          animation-delay: var(--footer-link-delay, 0ms);
+        .ft-col li {
+          border-top: 1px solid var(--ft-line);
         }
 
-        .footer-visible .footer-nav-column li {
-          animation-delay: calc(
-            var(--footer-delay, 0ms) + var(--footer-link-delay, 0ms)
-          );
+        .ft-col li:last-child {
+          border-bottom: 1px solid var(--ft-line);
         }
 
-        .footer-nav-column a {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          color: var(--footer-muted);
-          font-size: 12px;
-          text-decoration: none;
-          transition:
-            color 250ms ease,
-            transform 300ms ease;
-        }
-
-        .footer-nav-column a svg {
-          flex-shrink: 0;
-          opacity: 0;
-          transform: translate(-4px, 4px);
-          transition:
-            opacity 250ms ease,
-            transform 300ms ease;
-        }
-
-        .footer-nav-column a:hover {
-          transform: translateX(4px);
-          color: var(--footer-accent);
-        }
-
-        .footer-nav-column a:hover svg {
-          opacity: 1;
-          transform: translate(0, 0);
-        }
-
-        /* =====================================
-           SOCIAL LINKS
-        ===================================== */
-
-        .footer-socials {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-        }
-
-        .footer-social-link {
+        .ft-link {
           position: relative;
-          display: grid;
-          width: 43px;
-          height: 43px;
-          flex-shrink: 0;
-          place-items: center;
-          overflow: hidden;
-          border: 1px solid rgba(23, 23, 23, 0.17);
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.2);
-          color: var(--footer-ink);
-          text-decoration: none;
-          transition:
-            background 300ms ease,
-            border-color 300ms ease,
-            color 300ms ease,
-            transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
-            box-shadow 300ms ease;
-        }
-
-        .footer-social-link:hover {
-          transform: translateY(-5px) rotate(-5deg);
-          border-color: var(--footer-accent);
-          background: var(--footer-accent);
-          color: #ffffff;
-          box-shadow: 0 8px 20px rgba(40, 69, 232, 0.16);
-        }
-
-        .footer-social-link > svg:first-child {
-          transition: transform 300ms ease;
-        }
-
-        .footer-social-link:hover > svg:first-child {
-          transform: scale(1.13);
-        }
-
-        .footer-social-arrow {
-          position: absolute;
-          top: 5px;
-          right: 4px;
-          opacity: 0;
-          transform: translate(-3px, 3px);
-          transition:
-            opacity 250ms ease,
-            transform 250ms ease;
-        }
-
-        .footer-social-link:hover .footer-social-arrow {
-          opacity: 1;
-          transform: translate(0, 0);
-        }
-
-        .footer-social-note {
-          margin-top: 20px;
-          color: var(--footer-muted);
-          font-size: 11px;
-          line-height: 1.9;
-        }
-
-        /* =====================================
-           BOTTOM BAR
-        ===================================== */
-
-        .footer-bottom {
           display: flex;
-          min-height: 72px;
           align-items: center;
-          justify-content: space-between;
-          gap: 20px;
-          border-top: 1px solid rgba(23, 23, 23, 0.14);
-        }
-
-        .footer-bottom p {
-          margin: 0;
-          color: var(--footer-muted);
-          font-size: 10px;
-          line-height: 1.8;
-        }
-
-        .footer-copyright span {
-          color: var(--footer-ink);
-        }
-
-        .footer-back-to-top {
-          display: inline-flex;
-          align-items: center;
-          gap: 9px;
-          color: var(--footer-ink);
-          font-size: 11px;
+          gap: 12px;
+          padding: 14px 0;
+          color: var(--ft-ink);
+          font-size: 15px;
           font-weight: 600;
           text-decoration: none;
-          transition:
-            color 250ms ease,
-            gap 250ms ease;
+          transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .footer-back-to-top:hover {
-          gap: 13px;
-          color: var(--footer-accent);
-        }
-
-        .footer-top-icon {
-          display: grid;
-          width: 28px;
-          height: 28px;
-          flex-shrink: 0;
-          place-items: center;
-          border: 1px solid rgba(23, 23, 23, 0.15);
-          border-radius: 50%;
-          color: var(--footer-accent);
-          transition:
-            background 300ms ease,
-            border-color 300ms ease,
-            transform 300ms ease;
-        }
-
-        .footer-back-to-top:hover .footer-top-icon {
-          transform: translateX(3px);
-          border-color: var(--footer-accent);
-          background: rgba(40, 69, 232, 0.06);
-        }
-
-        .footer-location {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .footer-location-dot {
+        .ft-link::before {
+          position: absolute;
+          top: 50%;
+          left: -16px;
           width: 6px;
           height: 6px;
-          animation: footer-pulse 2.2s ease-in-out infinite;
+          border-radius: 50%;
+          background: var(--ft-blue);
+          content: "";
+          opacity: 0;
+          transform: translateY(-50%) scale(0.4);
+          transition: opacity 300ms ease, transform 300ms ease;
         }
 
-        /* =====================================
-           SIGNATURE
-        ===================================== */
-
-        .footer-signature {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 15px;
-          padding: 25px 0 28px;
-          color: var(--footer-muted);
-          font-size: 8px;
-          font-weight: 750;
-          letter-spacing: 1.1px;
+        .ft-link span {
+          flex: 1;
         }
 
-        .footer-signature-center {
+        .ft-link svg:last-child {
+          color: var(--ft-muted);
+          opacity: 0;
+          transform: translate(-4px, 4px);
+          transition: opacity 300ms ease, transform 300ms ease;
+        }
+
+        .ft-link:hover {
+          transform: translateX(10px);
+        }
+
+        .ft-link:hover::before {
+          opacity: 1;
+          transform: translateY(-50%) scale(1);
+        }
+
+        .ft-link:hover svg:last-child {
+          opacity: 1;
+          transform: none;
+        }
+
+        /* Focus */
+
+        .ft a:focus-visible,
+        .ft button:focus-visible {
+          outline: 2px solid var(--ft-ink);
+          outline-offset: 4px;
+        }
+
+        /* Wordmark */
+
+        .ft-wordmark {
           display: flex;
-          align-items: center;
+          align-items: flex-end;
           justify-content: center;
-          gap: 9px;
-          color: var(--footer-ink);
+          overflow: hidden;
+          font-size: clamp(40px, 12.6vw, 200px);
+          font-weight: 750;
+          line-height: 0.92;
+          letter-spacing: -0.065em;
           white-space: nowrap;
+          user-select: none;
         }
 
-        .footer-signature-center span {
+        .ft-letter {
           display: block;
-          width: 15px;
-          height: 1px;
-          background: var(--footer-accent);
-          transition: width 300ms ease;
+          overflow: hidden;
+          padding: 0.04em 0 0.1em;
         }
 
-        .footer-signature:hover .footer-signature-center span {
-          width: 28px;
+        .ft-letter > span {
+          display: block;
+          transform: translateY(110%);
+          transition: transform 1000ms cubic-bezier(0.16, 1, 0.3, 1);
+          transition-delay: calc(var(--c) * 45ms + 200ms);
         }
 
-        /* =====================================
-           KEYFRAMES
-        ===================================== */
-
-        @keyframes footer-title-enter {
-          from {
-            opacity: 0;
-            transform: translateY(38px);
-            filter: blur(8px);
-          }
-
-          to {
-            opacity: 1;
-            transform: translateY(0);
-            filter: blur(0);
-          }
+        .ft.is-in .ft-letter > span {
+          transform: translateY(0);
         }
 
-        @keyframes footer-underline {
-          to {
-            transform: scaleX(1);
-          }
+        .ft-space {
+          display: block;
+          width: 0.26em;
         }
 
-        @keyframes footer-pulse {
+        /* Bottom */
+
+        .ft-bottom {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          gap: 10px 24px;
+          margin-top: 22px;
+          padding-top: 22px;
+          border-top: 1px solid var(--ft-line);
+          color: var(--ft-muted);
+          font-size: 13px;
+          font-weight: 600;
+        }
+
+        @keyframes ft-pulse {
           0%,
           100% {
-            box-shadow: 0 0 0 0 rgba(40, 69, 232, 0.2);
+            box-shadow: 0 0 0 0 rgba(40, 69, 232, 0.5);
           }
 
           50% {
-            box-shadow: 0 0 0 6px rgba(40, 69, 232, 0);
+            box-shadow: 0 0 0 7px rgba(40, 69, 232, 0);
           }
         }
 
-        @keyframes footer-orb-float {
-          0%,
-          100% {
-            transform: translate3d(0, 0, 0) scale(1);
+        /* Tablet */
+
+        @media (max-width: 900px) {
+          .ft-container {
+            width: calc(100% - 48px);
           }
 
-          35% {
-            transform: translate3d(-30px, 25px, 0) scale(1.08);
+          .ft-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 48px 32px;
+            padding: 52px 0 64px;
           }
 
-          70% {
-            transform: translate3d(20px, -20px, 0) scale(0.95);
-          }
-        }
-
-        @keyframes footer-button-shine {
-          from {
-            left: -60%;
-          }
-
-          to {
-            left: 150%;
-          }
-        }
-
-        @keyframes footer-copy-success {
-          0% {
-            transform: scale(0.8);
-          }
-
-          65% {
-            transform: scale(1.2);
-          }
-
-          100% {
-            transform: scale(1);
-          }
-        }
-
-        @keyframes footer-feedback-enter {
-          from {
-            opacity: 0;
-            transform: translateY(5px);
-          }
-
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes footer-link-enter {
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        /* =====================================
-           TABLET
-        ===================================== */
-
-        @media (max-width: 1000px) {
-          .footer-main {
-            grid-template-columns: 1.4fr 1fr 1fr;
-            gap: 40px 30px;
-          }
-
-          .footer-brand {
+          .ft-brand {
             grid-column: 1 / -1;
           }
         }
 
-        /* =====================================
-           MOBILE
-        ===================================== */
+        /* Mobile */
 
         @media (max-width: 600px) {
-          .footer-container {
+          .ft {
+            padding: 50px 0 24px;
+          }
+
+          .ft-container {
             width: calc(100% - 36px);
           }
 
-          .footer-cta {
-            padding: 48px 0 48px;
-          }
-
-          .footer-cta-top {
+          .ft-top {
             align-items: flex-start;
-            flex-direction: column;
-            gap: 13px;
-            margin-bottom: 38px;
           }
 
-          .footer-eyebrow,
-          .footer-cta-index {
-            font-size: 9px;
-            letter-spacing: 1px;
-          }
-
-          .footer-heading {
-            font-size: clamp(43px, 12vw, 68px);
-            line-height: 1.02;
-            letter-spacing: -0.07em;
-          }
-
-          .footer-heading-accent::after {
-            margin-top: 5px;
-          }
-
-          .footer-description {
-            max-width: 350px;
-            margin: 23px 0;
-            font-size: 13px;
-            line-height: 1.85;
-          }
-
-          .footer-cta-actions {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 15px;
-          }
-
-          .footer-cta-button {
-            min-height: 49px;
-            gap: 15px;
-            padding: 6px 7px 6px 15px;
+          .ft-status {
             font-size: 12px;
           }
 
-          .footer-button-icon {
-            width: 35px;
-            height: 35px;
+          .ft-up {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
           }
 
-          .footer-cta-caption {
-            font-size: 8px;
+          .ft-grid {
+            grid-template-columns: 1fr;
+            gap: 44px;
+            padding: 44px 0 52px;
           }
 
-          .footer-main {
-            grid-template-columns: 1fr 1fr;
-            gap: 35px 22px;
-            padding: 38px 0;
+          .ft-link {
+            font-size: 14px;
           }
 
-          .footer-brand,
-          .footer-social-column {
-            grid-column: 1 / -1;
-          }
-
-          .footer-brand-description {
-            font-size: 12px;
-          }
-
-          .footer-email-button {
-            font-size: 11px;
-          }
-
-          .footer-column-heading {
-            margin-bottom: 19px;
-            font-size: 10px;
-          }
-
-          .footer-nav-column ul {
-            gap: 15px;
-          }
-
-          .footer-nav-column a {
-            font-size: 12px;
-          }
-
-          .footer-nav-column a svg {
+          .ft-link svg:last-child {
             opacity: 1;
             transform: none;
           }
 
-          .footer-social-note {
-            margin-top: 15px;
+          .ft-link:hover {
+            transform: none;
           }
 
-          .footer-bottom {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 17px;
-            padding: 22px 0;
-          }
-
-          .footer-bottom p,
-          .footer-back-to-top {
-            font-size: 10px;
-          }
-
-          .footer-signature {
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 13px;
-            padding: 23px 0;
-            font-size: 7px;
-            letter-spacing: 0.6px;
-          }
-
-          .footer-signature-center {
-            order: -1;
-            width: 100%;
-          }
-
-          .footer-orb {
-            width: 230px;
-            filter: blur(55px);
-          }
-
-          .footer-background-grid {
-            background-size: 34px 34px;
+          .ft-link::before {
+            display: none;
           }
         }
 
-        /* =====================================
-           SMALL MOBILE
-        ===================================== */
-
-        @media (max-width: 380px) {
-          .footer-container {
-            width: calc(100% - 28px);
-          }
-
-          .footer-heading {
-            font-size: 40px;
-          }
-
-          .footer-main {
-            gap: 32px 16px;
-          }
-
-          .footer-social-link {
-            width: 40px;
-            height: 40px;
-          }
-
-          .footer-signature {
-            font-size: 6px;
-          }
-        }
-
-        /* =====================================
-           ACCESSIBILITY
-        ===================================== */
+        /* Reduced motion */
 
         @media (prefers-reduced-motion: reduce) {
-          .portfolio-footer *,
-          .portfolio-footer *::before,
-          .portfolio-footer *::after {
+          .ft *,
+          .ft *::before,
+          .ft *::after {
             animation-duration: 0.01ms !important;
             animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
-            scroll-behavior: auto !important;
+            transition-delay: 0ms !important;
           }
 
-          .footer-reveal {
+          .ft-rise,
+          .ft-letter > span {
             opacity: 1;
             transform: none;
-          }
-
-          .footer-nav-column li {
-            opacity: 1;
-            transform: none;
-            animation: none;
           }
         }
       `}</style>

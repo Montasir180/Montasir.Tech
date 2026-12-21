@@ -426,14 +426,14 @@ export default async function ProjectPage({ params }) {
             </h2>
 
             <p>
-              Let's build something meaningful together.
+              Let&apos;s build something meaningful together.
             </p>
 
             <Link
               href="/#contact"
               className="pdp-button pdp-button-primary pdp-contact-button"
             >
-              <span>Let's Talk</span>
+              <span>Let&apos;s Talk</span>
               <ArrowUpRight size={17} />
             </Link>
           </section>

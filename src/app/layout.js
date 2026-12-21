@@ -25,6 +25,7 @@ export const metadata = {
 
   title: "Montasir Islam ",
 
+  
   description:
     "Junior full stack developer from Bangladesh building Next.js apps with MongoDB, Stripe and AI. Explore HealthFind and U Mingle. Open to remote roles.",
 
