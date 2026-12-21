@@ -17,10 +17,10 @@ import {
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
 const CONTACT = {
-  email: "montasir.dev@gmail.com",
+  email: "montasirislamsemanto@gmail.com",
   whatsapp: "8801616581120",
   github: "https://github.com/Montasir180",
-  linkedin: "https://www.linkedin.com/",
+  linkedin: "https://www.linkedin.com/in/montasir-islam-279774454",
 };
 
 const INITIAL_FORM = {

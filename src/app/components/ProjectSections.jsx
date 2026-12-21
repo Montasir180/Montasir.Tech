@@ -140,7 +140,7 @@ export default function PortfolioSections() {
           font-family: Arial, Helvetica, sans-serif; color: var(--ink); }
         .pf, .pf * { box-sizing: border-box; }
 
-        .pf-sec { padding: 100px 5.1%; background: var(--bg); }
+        .pf-sec { padding: 100px 5.1% 48px; background: var(--bg); }
         .pf-sec--tight { padding-top: 20px; }
         .pf-in { width: 100%; max-width: 1500px; margin: 0 auto; }
 
@@ -189,7 +189,7 @@ export default function PortfolioSections() {
         .pf-note { margin-top:18px; color:var(--muted); font-size:12px; }
 
         @media (max-width: 760px) {
-          .pf-sec { padding:72px 20px; }
+          .pf-sec { padding:72px 20px 40px; }
           .pf-h2 { margin-top:48px; }
           .pf-list { margin-top:48px; }
           .pf-proj { grid-template-columns:1fr; gap:28px; padding:36px 0; }

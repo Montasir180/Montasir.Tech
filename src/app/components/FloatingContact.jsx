@@ -8,7 +8,7 @@ export default function FloatingContact() {
   const [copied, setCopied] = useState("");
 
   // নিজের তথ্য এখানে বসাও
-  const EMAIL = "montasir.dev@gmail.com";
+  const EMAIL = "montasirislamsemanto@gmail.com";
   const WHATSAPP = "+8801616581120";
 
   const copyText = async (text, type) => {

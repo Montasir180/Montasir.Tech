@@ -13,7 +13,7 @@ import {
 
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
-const EMAIL = "montasir.dev@gmail.com";
+const EMAIL = "montasirislamsemanto@gmail.com";
 
 const SOCIAL_LINKS = [
   {
@@ -23,7 +23,7 @@ const SOCIAL_LINKS = [
   },
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com/",
+    href: "https://www.linkedin.com/in/montasir-islam-279774454",
     icon: FaLinkedinIn,
   },
   {
