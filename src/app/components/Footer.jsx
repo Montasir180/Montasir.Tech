@@ -542,35 +542,23 @@ export default function Footer() {
           letter-spacing: -0.065em;
           white-space: nowrap;
           user-select: none;
-          filter:
-            drop-shadow(0 10px 26px rgba(40, 69, 232, 0))
-            drop-shadow(0 0 70px rgba(40, 69, 232, 0));
-          transition: filter 1400ms ease 500ms;
-        }
-
-        .ft.is-in .ft-wordmark {
-          filter:
-            drop-shadow(0 10px 26px rgba(40, 69, 232, 0.55))
-            drop-shadow(0 0 70px rgba(40, 69, 232, 0.3));
         }
 
         .ft-letter {
           display: block;
           overflow: hidden;
-          margin: 0 -0.1em;
-          padding: 0.08em 0.1em 0.14em;
+          padding: 0.04em 0 0.1em;
         }
 
         .ft-letter > span {
           display: block;
-          transform: translateY(112%) skewX(-10deg);
-          transform-origin: 0% 100%;
-          transition: transform 1050ms cubic-bezier(0.16, 1, 0.3, 1);
+          transform: translateY(110%);
+          transition: transform 1000ms cubic-bezier(0.16, 1, 0.3, 1);
           transition-delay: calc(var(--c) * 45ms + 200ms);
         }
 
         .ft.is-in .ft-letter > span {
-          transform: translateY(0) skewX(0deg);
+          transform: translateY(0);
         }
 
         .ft-space {
