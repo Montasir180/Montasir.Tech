@@ -117,6 +117,10 @@ function Field({
 
 export default function ContactSection() {
   const sectionRef = useRef(null);
+  const nameRef = useRef(null);
+  const emailRef = useRef(null);
+  const subjectRef = useRef(null);
+  const messageRef = useRef(null);
 
   const [visible, setVisible] = useState(false);
   const [live, setLive] = useState(false);
@@ -226,7 +230,14 @@ export default function ContactSection() {
     const firstInvalid = Object.keys(nextErrors)[0];
 
     if (firstInvalid) {
-      fieldRefs.current[firstInvalid]?.focus();
+      const fieldRefs = {
+        name: nameRef,
+        email: emailRef,
+        subject: subjectRef,
+        message: messageRef,
+      };
+
+      fieldRefs[firstInvalid]?.current?.focus();
       setShake(true);
       window.setTimeout(() => setShake(false), 450);
       return;
@@ -272,10 +283,6 @@ export default function ContactSection() {
     }
   }
 
-  const setRef = (name) => (element) => {
-    fieldRefs.current[name] = element;
-  };
-
   return (
     <section
       id="contact"
@@ -295,7 +302,7 @@ export default function ContactSection() {
           </span>
 
           <span className="ct-time">
-            Dhaka, Bangladesh {time ? `· ${time}` : ""} (GMT+6)
+            Dhaka, Bangladesh {time ? `· ${time}` : ""} 
           </span>
         </div>
 
@@ -416,7 +423,7 @@ export default function ContactSection() {
                     value={form.name}
                     onChange={handleChange}
                     error={errors.name}
-                    inputRef={setRef("name")}
+                    inputRef={nameRef}
                     autoComplete="name"
                   />
 
@@ -428,7 +435,7 @@ export default function ContactSection() {
                     value={form.email}
                     onChange={handleChange}
                     error={errors.email}
-                    inputRef={setRef("email")}
+                    inputRef={emailRef}
                     autoComplete="email"
                   />
                 </div>
@@ -440,7 +447,7 @@ export default function ContactSection() {
                   value={form.subject}
                   onChange={handleChange}
                   error={errors.subject}
-                  inputRef={setRef("subject")}
+                  inputRef={subjectRef}
                 />
 
                 <Field
@@ -451,7 +458,7 @@ export default function ContactSection() {
                   value={form.message}
                   onChange={handleChange}
                   error={errors.message}
-                  inputRef={setRef("message")}
+                  inputRef={messageRef}
                 />
 
                 <input

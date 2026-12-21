@@ -6,7 +6,7 @@ import About from './components/About';
 // import SeeMyWork from './components/SeeMyWork';
 import SkillsSection from './components/SkillsSection';
 import CertificationSection from './components/CertificationSection';
-import ContactSection from './components/ContactSection';
+import Contact from './components/ContactSection';
 import ProjectSections from './components/ProjectSections';
 
 
@@ -23,7 +23,7 @@ const page = () => {
       <ProjectSections />
       <SkillsSection />
       <CertificationSection />
-      <ContactSection />
+     <Contact />
     </div>
     </main>
   );
