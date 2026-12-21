@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowUpRight, Check, Copy } from "lucide-react";
-import { FaGithub, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
+import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn, FaWhatsapp } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 
 /* =========================================
    EDIT YOUR CONTENT HERE
@@ -14,6 +15,9 @@ const CONTACT = {
   whatsappLabel: "+880 1616-581120",
   github: "https://github.com/Montasir180",
   linkedin: "https://www.linkedin.com/in/montasir-islam-279774454",
+  facebook: "https://www.facebook.com/share/1E9b9UCWyh/",
+  x: "https://x.com/MontasirIs98411",
+  instagram: "https://www.instagram.com/__muntu_/",
 };
 
 // Optional: paste a Formspree URL (https://formspree.io/f/xxxx) so the form
@@ -40,6 +44,24 @@ const LINKS = [
     value: "Montasir180",
     href: CONTACT.github,
     Icon: FaGithub,
+  },
+  {
+    label: "Facebook",
+    value: "Montasir Islam",
+    href: CONTACT.facebook,
+    Icon: FaFacebookF,
+  },
+  {
+    label: "X",
+    value: "@MontasirIs98411",
+    href: CONTACT.x,
+    Icon: FaXTwitter,
+  },
+  {
+    label: "Instagram",
+    value: "@__muntu_",
+    href: CONTACT.instagram,
+    Icon: FaInstagram,
   },
 ];
 
