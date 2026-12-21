@@ -17,8 +17,8 @@ const PARAGRAPHS = [
 
 const AT_A_GLANCE = [
   { label: "Role", value: "Junior Full Stack Developer" },
-  { label: "Stack", value: "Next.js, React, MongoDB, Stripe" },
-  { label: "Based in", value: "Dhaka, Bangladesh (GMT+6)" },
+  { label: "Stack", value: "Next.js, Node.js, ES6" },
+  { label: "Live In", value: "Dhaka, Bangladesh" },
   { label: "Looking for", value: "Remote part-time or internship roles" },
   { label: "Latest work", value: "HealthFind and U Mingle" },
 ];
